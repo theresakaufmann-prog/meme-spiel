@@ -1,0 +1,87 @@
+// ============================================================
+//  KONFIGURATION – hier kannst du das Spiel anpassen,
+//  ohne den restlichen Code anzufassen.
+// ============================================================
+
+export const CONFIG = {
+  // Titel, der überall angezeigt wird
+  title: "Make it Meme – Adi Edition",
+  // Name des Geburtstagskinds (für Sprüche und Finale)
+  hostName: "Adi",
+
+  // Design: "elegant" (schwarz-weiss) oder "girlie" (rosa)
+  theme: "elegant",
+
+  // Text im Beitritts-Formular
+  nameLabel: "Dein Name oder Gruppenname",
+
+  // Grenzen
+  maxPlayers: 16,
+  maxUploadsPerPlayer: 5,
+  roundOptions: [5, 6, 7, 8, 9, 10],
+  defaultRounds: 5,
+  timeOptions: [30, 45, 60, 90, 120],
+  defaultTime: 60,
+  // wie lange ein Meme beim Bewerten maximal angezeigt wird (Sekunden)
+  voteSeconds: 15,
+  // wie lange die Auflösung (wer war's, wie viele Punkte) stehen bleibt
+  revealSeconds: 4,
+
+  // Timer-Design: "cake" | "hourglass" | "bar"
+  defaultTimer: "cake",
+  // Anzahl Kerzen auf dem Kuchen
+  candles: 30,
+
+  // Bewertung: Emoji und Punkte
+  votes: [
+    { emoji: "😂", label: "Zum Brüllen", points: 3 },
+    { emoji: "😄", label: "Lustig", points: 2 },
+    { emoji: "😐", label: "Naja", points: 1 },
+    { emoji: "🙄", label: "Lätsch", points: 0 },
+  ],
+
+  // Sprüche im Wartebereich ({name} = hostName)
+  waitingQuotes: [
+    "Bitte warten, gleich geht's los… {name} lässt sich ja auch gerne Zeit.",
+    "{name} sucht noch seine Schlüssel. Wir warten.",
+    "Kurze Pause: {name} erzählt noch eine Geschichte von früher.",
+    "Gleich geht's los. Noch schnell ein Stück Kuchen holen?",
+    "Laden… langsamer als {name} am Montagmorgen.",
+    "Die Kerzen werden gerade gezählt. Es sind erschreckend viele.",
+    "Warten ist auch eine Kunst. Frag mal {name}.",
+  ],
+
+  // Outfits für die Figur ("Woher kennst du {name}?")
+  outfits: [
+    { id: "familie", label: "Familie", emoji: "❤️" },
+    { id: "fussball", label: "Fussball", emoji: "⚽" },
+    { id: "studium", label: "Studium", emoji: "🎓" },
+    { id: "arbeit", label: "Arbeit", emoji: "💼" },
+    { id: "party", label: "Ausgang", emoji: "🍻" },
+    { id: "nachbar", label: "Nachbarschaft", emoji: "🏡" },
+    { id: "kindheit", label: "Kindheit", emoji: "🧸" },
+    { id: "sonst", label: "Einfach so", emoji: "✨" },
+  ],
+
+  // Figur frei gestalten (Hautton, Frisur, Haarfarbe).
+  // Für den Geburtstag aus: alle stylen "Adi".
+  // Später auf true setzen, dann kann jede Person ihre eigene Figur bauen.
+  avatarCustomization: false,
+  // So sieht die Standard-Figur (Adi) aus
+  defaultLook: { skin: 2, hair: "short", hairColor: 1 },
+
+  // Texte im Finale
+  finaleTitle: "Offizielle Meme-Sieger",
+  finaleSubtitle: "Die lustigsten Freunde von {name}",
+  finaleCake: "Happy Birthday {name}! 🎉",
+
+  // Datenschutz-Bestätigung beim Hochladen
+  consentText:
+    "Ich darf diese Fotos teilen und alle Personen darauf sind einverstanden, dass sie im Spiel gezeigt werden.",
+  privacyNote:
+    "Die Fotos gehen direkt an das Gerät der Spielleitung, werden nur während des Spiels angezeigt und nirgends gespeichert. Schliesst die Spielleitung das Spiel, sind sie weg.",
+};
+
+export function fill(text) {
+  return text.replaceAll("{name}", CONFIG.hostName);
+}

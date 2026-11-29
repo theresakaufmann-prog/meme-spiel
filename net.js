@@ -1,0 +1,224 @@
+// ============================================================
+//  NETZWERK
+//  Die Spielleitung (Laptop/TV) ist der "Server". Die Handys
+//  verbinden sich direkt per WebRTC (PeerJS) mit ihr.
+//  Mit ?local=1 läuft alles über BroadcastChannel in einem
+//  Browser (zum Testen mit mehreren Tabs, ganz ohne Internet).
+// ============================================================
+
+const PREFIX = "adimeme-v1-";
+const PING_MS = 3000;
+export const OFFLINE_MS = 12000;
+
+export const isLocal = new URLSearchParams(location.search).has("local");
+
+const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+export function makeCode(len = 5) {
+  let s = "";
+  const r = crypto.getRandomValues(new Uint8Array(len));
+  for (const b of r) s += CODE_CHARS[b % CODE_CHARS.length];
+  return s;
+}
+export function randomId() {
+  return Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function peerOptions() {
+  return { debug: 1 };
+}
+
+// ---------------------------------------------------------------- HOST
+// handlers: onMessage(connId, msg), onOpen(connId), onClose(connId), onStatus(text, ok)
+export function createHost(code, handlers) {
+  return isLocal ? localHost(code, handlers) : peerHost(code, handlers);
+}
+
+function peerHost(code, h) {
+  const conns = new Map(); // connId -> DataConnection
+  let peer;
+  let destroyed = false;
+  let currentCode = code;
+
+  const api = {
+    get code() { return currentCode; },
+    send(connId, msg) {
+      const c = conns.get(connId);
+      if (c && c.open) {
+        try { c.send(msg); } catch (e) { console.warn("send failed", e); }
+      }
+    },
+    broadcast(msg) { for (const id of conns.keys()) api.send(id, msg); },
+    drop(connId) { const c = conns.get(connId); if (c) c.close(); conns.delete(connId); },
+    destroy() { destroyed = true; peer && peer.destroy(); },
+  };
+
+  function start(resolve) {
+    // eslint-disable-next-line no-undef
+    peer = new Peer(PREFIX + currentCode, peerOptions());
+    peer.on("open", () => { h.onStatus?.("Verbunden", true); resolve?.(currentCode); resolve = null; });
+    peer.on("connection", (conn) => {
+      const connId = conn.connectionId;
+      conn.on("open", () => { conns.set(connId, conn); h.onOpen?.(connId); });
+      conn.on("data", (msg) => h.onMessage(connId, msg));
+      conn.on("close", () => { conns.delete(connId); h.onClose?.(connId); });
+      conn.on("error", () => { conns.delete(connId); h.onClose?.(connId); });
+    });
+    peer.on("disconnected", () => {
+      if (destroyed) return;
+      h.onStatus?.("Verbindung zum Vermittlungsserver unterbrochen, versuche erneut…", false);
+      setTimeout(() => { if (!destroyed && !peer.destroyed) peer.reconnect(); }, 1500);
+    });
+    peer.on("error", (err) => {
+      console.warn("peer error", err.type, err);
+      if (err.type === "unavailable-id" && resolve) {
+        // Code schon vergeben -> neuen nehmen
+        peer.destroy();
+        currentCode = makeCode();
+        start(resolve);
+      } else if (err.type === "network" || err.type === "server-error" || err.type === "socket-error") {
+        h.onStatus?.("Keine Verbindung zum Internet? Versuche erneut…", false);
+      }
+    });
+  }
+
+  api.ready = new Promise((resolve) => start(resolve));
+  return api;
+}
+
+function localHost(code, h) {
+  const ch = new BroadcastChannel(PREFIX + code);
+  const known = new Set();
+  ch.onmessage = (e) => {
+    const { to, from, data, kind } = e.data;
+    if (to !== "host") return;
+    if (kind === "open") { known.add(from); h.onOpen?.(from); return; }
+    if (kind === "close") { known.delete(from); h.onClose?.(from); return; }
+    if (!known.has(from)) { known.add(from); h.onOpen?.(from); }
+    h.onMessage(from, data);
+  };
+  // so tun, als wäre es asynchron
+  setTimeout(() => h.onStatus?.("Lokaler Testmodus", true), 0);
+  return {
+    code,
+    ready: Promise.resolve(code),
+    send(connId, msg) { ch.postMessage({ to: connId, from: "host", data: msg }); },
+    broadcast(msg) { for (const id of known) ch.postMessage({ to: id, from: "host", data: msg }); },
+    drop(connId) { known.delete(connId); },
+    destroy() { ch.close(); },
+  };
+}
+
+// ---------------------------------------------------------------- CLIENT
+// handlers: onMessage(msg), onStatus(state) state: "connecting"|"open"|"lost"
+// onOpen() wird bei jeder (Wieder-)Verbindung aufgerufen
+export function createClient(code, handlers) {
+  return isLocal ? localClient(code, handlers) : peerClient(code, handlers);
+}
+
+function peerClient(code, h) {
+  let peer = null;
+  let conn = null;
+  let closed = false;
+  let retryTimer = null;
+  let lastHostMsg = Date.now();
+
+  function setStatus(s) { h.onStatus?.(s); }
+
+  function connect() {
+    if (closed) return;
+    clearTimeout(retryTimer);
+    setStatus("connecting");
+    if (!peer || peer.destroyed) {
+      // eslint-disable-next-line no-undef
+      peer = new Peer(peerOptions());
+      peer.on("open", openConn);
+      peer.on("error", (err) => { console.warn("peer error", err.type); scheduleRetry(); });
+      peer.on("disconnected", () => { if (!closed && !peer.destroyed) setTimeout(() => peer.reconnect(), 1000); });
+    } else if (peer.disconnected) {
+      peer.reconnect(); // der "open"-Listener oben baut die Verbindung danach neu auf
+    } else {
+      openConn();
+    }
+  }
+
+  function openConn() {
+    if (closed) return;
+    if (conn) { try { conn.close(); } catch {} }
+    const c = peer.connect(PREFIX + code, { reliable: true });
+    conn = c;
+    const timeout = setTimeout(() => { if (!c.open) { try { c.close(); } catch {} scheduleRetry(); } }, 8000);
+    c.on("open", () => {
+      clearTimeout(timeout);
+      lastHostMsg = Date.now();
+      setStatus("open");
+      h.onOpen?.();
+    });
+    c.on("data", (msg) => { lastHostMsg = Date.now(); if (msg && msg.t === "pong") return; h.onMessage(msg); });
+    c.on("close", () => { if (conn === c) scheduleRetry(); });
+    c.on("error", () => { if (conn === c) scheduleRetry(); });
+  }
+
+  function scheduleRetry() {
+    if (closed) return;
+    setStatus("lost");
+    clearTimeout(retryTimer);
+    retryTimer = setTimeout(connect, 2000);
+  }
+
+  // Ping + Erkennen, wenn die Verbindung still gestorben ist (z.B. Handy war gesperrt)
+  setInterval(() => {
+    if (conn && conn.open) {
+      try { conn.send({ t: "ping" }); } catch {}
+      if (Date.now() - lastHostMsg > OFFLINE_MS) { try { conn.close(); } catch {} scheduleRetry(); }
+    }
+  }, PING_MS);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && !(conn && conn.open)) connect();
+  });
+
+  connect();
+  return {
+    send(msg) { if (conn && conn.open) { try { conn.send(msg); return true; } catch {} } return false; },
+    get open() { return !!(conn && conn.open); },
+    close() { closed = true; peer && peer.destroy(); },
+  };
+}
+
+function localClient(code, h) {
+  const ch = new BroadcastChannel(PREFIX + code);
+  const me = "c-" + randomId();
+  let lastHostMsg = Date.now();
+  let open = false;
+  ch.onmessage = (e) => {
+    const { to, data } = e.data;
+    if (to !== me) return;
+    lastHostMsg = Date.now();
+    if (!open) { open = true; h.onStatus?.("open"); }
+    if (data && data.t === "pong") return;
+    h.onMessage(data);
+  };
+  const send = (msg) => { ch.postMessage({ to: "host", from: me, data: msg }); return true; };
+  setTimeout(() => {
+    ch.postMessage({ to: "host", from: me, kind: "open" });
+    open = true;
+    h.onStatus?.("open");
+    h.onOpen?.();
+  }, 50);
+  setInterval(() => send({ t: "ping" }), PING_MS);
+  window.addEventListener("beforeunload", () => ch.postMessage({ to: "host", from: me, kind: "close" }));
+  return { send, get open() { return open; }, close() { ch.close(); } };
+}
+
+// ---------------------------------------------------------------- Bildschirm wach halten
+export async function keepAwake() {
+  try {
+    if ("wakeLock" in navigator) {
+      let lock = await navigator.wakeLock.request("screen");
+      document.addEventListener("visibilitychange", async () => {
+        if (document.visibilityState === "visible") {
+          try { lock = await navigator.wakeLock.request("screen"); } catch {}
+        }
+      });
+    }
+  } catch {}
+}
