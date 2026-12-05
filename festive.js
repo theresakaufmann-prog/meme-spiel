@@ -70,10 +70,10 @@ export function howtoSteps({ rounds, time, source }) {
   const finale = { icon: "🏆", title: "Siegerehrung", text: `Nach jedem Bild gibt es eine Rangliste, nach dem letzten Bild die grosse Siegerehrung.` };
   if (CONFIG.groups) {
     return [
-      { icon: "👯", title: "Gruppe bilden", text: `Alle aus dem Studium? Dann seid ihr Team Studium!` },
+      { icon: "👯", title: "Gruppe bilden", text: `Bildet Gruppen danach, woher ihr ${n} kennt. Alle aus dem Studium sind zum Beispiel eine Gruppe.` },
       { icon: "📱", title: "Einer scannt", text: `Eine Person pro Gruppe scannt den QR-Code, gibt euren Gruppennamen ein und wählt, woher ihr ${n} kennt.` },
       source === "players"
-        ? { icon: "📸", title: "Fotos hochladen", text: `Dieselbe Person lädt 1 bis ${CONFIG.maxUploadsPerPlayer} Fotos von ${n} hoch.` }
+        ? { icon: "📸", title: "Fotos hochladen", text: `Ladet 1 bis ${CONFIG.maxUploadsPerPlayer} besonders lustige Fotos aus der Vergangenheit mit ${n} hoch.` }
         : hostFotos,
       { ...write, text: write.text + " Gemeinsam überlegen!" },
       { icon: "😂", title: "Bewerten", text: `${points} Punkte. Das eigene Meme bewertet ihr nicht.` },
@@ -83,7 +83,7 @@ export function howtoSteps({ rounds, time, source }) {
   return [
     { icon: "📱", title: "Mitmachen", text: `QR-Code scannen, Namen eingeben und wählen, woher du ${n} kennst.` },
     source === "players"
-      ? { icon: "📸", title: "Fotos hochladen", text: `Jede Person lädt 1 bis ${CONFIG.maxUploadsPerPlayer} Fotos hoch.` }
+      ? { icon: "📸", title: "Fotos hochladen", text: `Ladet 1 bis ${CONFIG.maxUploadsPerPlayer} besonders lustige Fotos aus der Vergangenheit mit ${n} hoch.` }
       : hostFotos,
     write,
     { icon: "😂", title: "Bewerten", text: `${points} Punkte. Das eigene Meme bewertet man nicht.` },

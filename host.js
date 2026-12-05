@@ -15,7 +15,7 @@ import { bannerHTML, garlandStrip, FESTIVE_COLORS, howtoHTML } from "./festive.j
 document.documentElement.classList.add("theme-" + (CONFIG.theme || "elegant"));
 const S = {
   phase: "lobby", // lobby | upload | write | vote | results | final
-  settings: { rounds: CONFIG.defaultRounds, time: CONFIG.defaultTime, timer: CONFIG.defaultTimer, source: "host" },
+  settings: { rounds: CONFIG.defaultRounds, time: CONFIG.defaultTime, timer: CONFIG.defaultTimer, source: CONFIG.defaultSource || "players" },
   players: {}, // pid -> { pid, name, look, conn, lastSeen, score, laughs }
   conn2pid: {},
   images: {}, // id -> { id, data, story, owner }

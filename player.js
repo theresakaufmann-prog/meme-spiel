@@ -208,7 +208,7 @@ let pending = null; // { id, data, editor }
 function sUpload() {
   const v = el(`<main class="p-upload">
     <h2>📸 Deine Fotos</h2>
-    <div class="upload-note">Du kannst <b>1 bis ${CONFIG.maxUploadsPerPlayer} Fotos</b> hochladen.<br>Schon <b>ein einziges</b> reicht!</div>
+    <div class="upload-note">Ladet <b>1 bis ${CONFIG.maxUploadsPerPlayer} besonders lustige Fotos</b> aus der Vergangenheit mit ${esc(CONFIG.hostName)} hoch.<br>Schon <b>ein einziges</b> reicht!</div>
     <p class="muted center" id="upinfo"></p>
     <div class="consent">
       <label><input type="checkbox" id="consent" ${consent ? "checked" : ""}> ${esc(CONFIG.consentText)}</label>

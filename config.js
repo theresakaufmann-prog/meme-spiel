@@ -28,7 +28,9 @@ export const CONFIG = {
 
   // Grenzen
   maxPlayers: 16,
-  maxUploadsPerPlayer: 5,
+  maxUploadsPerPlayer: 3,
+  // Wer bringt die Bilder standardmässig? "players" (Teilnehmende) oder "host" (Spielleitung)
+  defaultSource: "players",
   roundOptions: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
   defaultRounds: 5,
   timeOptions: [30, 45, 60, 90, 120],

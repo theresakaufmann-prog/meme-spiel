@@ -30,7 +30,7 @@
   import { bannerHTML, howtoHTML } from "./festive.js";
   import { CONFIG } from "./config.js";
   document.getElementById("banner").innerHTML = bannerHTML();
-  document.getElementById("howto").innerHTML = howtoHTML({ rounds: CONFIG.defaultRounds, time: CONFIG.defaultTime, source: "any" });
+  document.getElementById("howto").innerHTML = howtoHTML({ rounds: CONFIG.defaultRounds, time: CONFIG.defaultTime, source: CONFIG.defaultSource || "players" });
   if (!CONFIG.festive) document.querySelector(".landing-sub").outerHTML = "<h1>Make it Meme</h1>";
   const local = new URLSearchParams(location.search).has("local");
   if (local) document.getElementById("hostlink").href = "host.html?local=1";
