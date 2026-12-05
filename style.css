@@ -578,3 +578,9 @@ a.btn { text-decoration: none; }
 .qr-progress { height: 3px; background: var(--line); margin: 0.6em auto 0; max-width: 290px; overflow: hidden; }
 .qr-progress i { display: block; height: 100%; width: 100%; background: #93D3D1; transform-origin: left; }
 @keyframes qrprog { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* ---------------- Zweiter Bildschirm ---------------- */
+.screen-hint { font-size: 0.78em; color: var(--muted); margin: 0.8em 0 0.4em; line-height: 1.4; }
+.screen-hint b { color: var(--text); }
+.is-screen button, .is-screen .kick, .is-screen #wifiset, .is-screen .screen-hint { pointer-events: none; }
+.is-screen #wifiset, .is-screen .screen-hint, .is-screen .kick, .is-screen #fs, .is-screen #skip, .is-screen #again, .is-screen .qr-tabs { display: none !important; }

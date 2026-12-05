@@ -3,14 +3,14 @@
 //  Hier liegt der ganze Spielzustand. Die Handys bekommen
 //  nur ihre persönliche "Ansicht" geschickt.
 // ============================================================
-import { CONFIG, fill } from "./config.js?v=202612052112";
-import { createHost, makeCode, randomId, isLocal, keepAwake, OFFLINE_MS } from "./net.js?v=202612052112";
-import { avatarSVG } from "./avatar.js?v=202612052112";
-import { createTimer, TIMER_TYPES } from "./timers.js?v=202612052112";
-import { renderMeme, compressImage, slotsOf, cleanLayout, PLAIN } from "./meme.js?v=202612052112";
-import { $, $$, esc, el, shuffle, confetti } from "./util.js?v=202612052112";
-import { qrSvg } from "./qr.js?v=202612052112";
-import { bannerHTML, garlandStrip, FESTIVE_COLORS, howtoHTML } from "./festive.js?v=202612052112";
+import { CONFIG, fill } from "./config.js?v=202612052115";
+import { createHost, makeCode, randomId, isLocal, keepAwake, OFFLINE_MS } from "./net.js?v=202612052115";
+import { avatarSVG } from "./avatar.js?v=202612052115";
+import { createTimer, TIMER_TYPES } from "./timers.js?v=202612052115";
+import { renderMeme, compressImage, slotsOf, cleanLayout, PLAIN } from "./meme.js?v=202612052115";
+import { $, $$, esc, el, shuffle, confetti } from "./util.js?v=202612052115";
+import { qrSvg } from "./qr.js?v=202612052115";
+import { bannerHTML, garlandStrip, FESTIVE_COLORS, howtoHTML } from "./festive.js?v=202612052115";
 
 // ---------------------------------------------------------------- Zustand
 document.documentElement.classList.add("theme-" + (CONFIG.theme || "elegant"));
@@ -35,6 +35,8 @@ const S = {
 };
 
 let code = sessionStorage.getItem("meme-room") || makeCode();
+// Zweite Bildschirme (zeigen live dasselbe wie dieser Bildschirm)
+const screens = new Map(); // connId -> Set(gesendete Bild-IDs)
 let netState = { text: "Verbinde…", ok: null };
 function showNet() {
   const s = $("#netstatus");
@@ -76,6 +78,7 @@ function startNet() {
     onStatus: (text, ok) => { netState = { text, ok }; showNet(); },
     onOpen: () => {},
     onClose: (connId) => {
+      screens.delete(connId);
       const pid = S.conn2pid[connId];
       delete S.conn2pid[connId];
       if (pid && S.players[pid] && S.players[pid].conn === connId) {
@@ -103,6 +106,11 @@ function handle(connId, msg) {
   switch (msg.t) {
     case "ping":
       net.send(connId, { t: "pong" });
+      return;
+
+    case "screen-hello":
+      screens.set(connId, new Set());
+      pushMirror(true);
       return;
 
     case "hello": {
@@ -462,6 +470,10 @@ function newGame() {
 
 // Tick: Zeit prüfen und Anzeigen aktualisieren
 setInterval(() => {
+  pushMirror();
+}, 400);
+
+setInterval(() => {
   const now = Date.now();
   if (S.phase === "write") {
     const left = Math.max(0, S.deadline - now);
@@ -483,12 +495,44 @@ setInterval(() => {
 }, 2000);
 
 // ---------------------------------------------------------------- Darstellung
+// ---- Spiegel für zweite Bildschirme
+const imgIds = new Map(); // data-URL -> kurze ID
+let lastMirror = "", lastMirrorAt = 0, mirrorTimer = null;
+function pushMirror(force = false) {
+  if (!screens.size) return;
+  const now = Date.now();
+  if (!force && now - lastMirrorAt < 350) {
+    clearTimeout(mirrorTimer);
+    mirrorTimer = setTimeout(() => pushMirror(), 360 - (now - lastMirrorAt));
+    return;
+  }
+  lastMirrorAt = now;
+  const imgs = {};
+  const html = app.innerHTML.replace(/src="(data:image\/[^"]+)"/g, (_, data) => {
+    let id = imgIds.get(data);
+    if (!id) { id = "i" + imgIds.size; imgIds.set(data, id); }
+    imgs[id] = data;
+    return `src="" data-mid="${id}"`;
+  });
+  const payload = app.className + "|" + html;
+  if (!force && payload === lastMirror) return;
+  lastMirror = payload;
+  for (const [connId, sent] of screens) {
+    for (const [id, data] of Object.entries(imgs)) {
+      if (!sent.has(id)) { net.send(connId, { t: "mirror-img", id, data }); sent.add(id); }
+    }
+    net.send(connId, { t: "mirror", cls: app.className, html });
+  }
+}
+function mirrorEvent(ev) { for (const connId of screens.keys()) net.send(connId, ev); }
+
 function refresh() {
   // kleine Änderungen: nur Teile neu zeichnen
   if (S.phase === "lobby" || S.phase === "upload") { renderPlayers(); renderUploads(); updateStartButton(); }
   if (S.phase === "write") renderWriteStatus();
   if (S.phase === "vote") renderVoteStatus();
   pushAll();
+  pushMirror();
 }
 
 function render() {
@@ -500,6 +544,7 @@ function render() {
   app.appendChild(views[S.phase]());
   afterRender[S.phase]?.();
   pushAll();
+  pushMirror(true);
 }
 
 function header() {
@@ -552,6 +597,7 @@ function viewLobby() {
       </div>
       <div class="qr-progress hidden" id="qrprog"><i></i></div>
       <p class="muted" id="qrhint">Handy-Kamera auf den Code halten</p>
+      <p class="screen-hint">📺 Zweiter Bildschirm? Dort <b>${esc(new URL("screen.html", location.href).href.replace(/^https?:\/\//, ""))}</b> öffnen und Code <b>${esc(code)}</b> eingeben.</p>
       <button class="ghost tiny" id="wifiset">📶 WLAN-QR-Code</button>
     </section>
     <section class="card players">
@@ -1050,8 +1096,8 @@ const afterRender = {
     const colors = CONFIG.festive ? FESTIVE_COLORS : null;
     setTimeout(() => t.lightAll().then(() => {
       $(".final")?.classList.add("lit");
-      confetti(160, colors);
-      setTimeout(() => confetti(120, colors), 2500);
+      confetti(160, colors); mirrorEvent({ t: "confetti", n: 160 });
+      setTimeout(() => { confetti(120, colors); mirrorEvent({ t: "confetti", n: 120 }); }, 2500);
     }), 600);
   },
 };
