@@ -63,7 +63,9 @@ export function garlandStrip() {
 export function howtoSteps({ rounds, time, source }) {
   const n = esc(CONFIG.hostName);
   const points = CONFIG.votes.map((v) => `${v.emoji} ${v.points}`).join(" · ");
-  const hostFotos = { icon: "🖼️", title: "Die Fotos", text: "Hat die Spielleitung schon ausgesucht. Lasst euch überraschen!" };
+  const hostFotos = source === "any"
+    ? { icon: "🖼️", title: "Die Fotos", text: `Bringt die Spielleitung mit, oder ihr ladet selbst 1 bis ${CONFIG.maxUploadsPerPlayer} Fotos hoch.` }
+    : { icon: "🖼️", title: "Die Fotos", text: "Hat die Spielleitung schon ausgesucht. Lasst euch überraschen!" };
   const write = { icon: "✍️", title: "Meme schreiben", text: `${time} Sekunden pro Bild, bis alle ${CONFIG.candles} Kerzen aus sind.` };
   const finale = { icon: "🏆", title: "Siegerehrung", text: `Nach jedem Bild gibt es eine Rangliste, nach dem letzten Bild die grosse Siegerehrung.` };
   if (CONFIG.groups) {

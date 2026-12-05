@@ -518,3 +518,11 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--i
   .lobby { grid-template-columns: 1fr; grid-template-areas: "banner" "join" "howto" "players" "settings" "start"; }
   .lobby .howto ol { grid-template-columns: 1fr 1fr; }
 }
+
+.landing { max-width: 1100px; }
+.landing-cards { max-width: 760px; margin-left: auto; margin-right: auto; }
+.landing-howto { margin-top: 2em; text-align: center; }
+.landing-howto .howto ol { grid-template-columns: repeat(3, 1fr); gap: 1.6em; }
+.landing-howto .howto .hi { width: 64px; height: 64px; font-size: 1.8em; }
+.landing-howto .howto b { font-size: 1.4em; }
+@media (max-width: 700px) { .landing-howto .howto ol { grid-template-columns: 1fr; } }
