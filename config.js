@@ -14,6 +14,17 @@ export const CONFIG = {
   festive: true,
   festiveTitle: "Happy Birthday",
 
+  // TURN-Server: nötig, damit Handys auch aus fremdem WLAN oder über mobile Daten
+  // mitspielen können. Ohne TURN klappt es meist nur im selben Netz wie der Laptop.
+  // Variante A (Metered Open Relay): credentialsUrl mit deinem API-Key eintragen.
+  // Variante B (z.B. ExpressTURN): Server mit Benutzername und Passwort unter servers eintragen.
+  turn: {
+    credentialsUrl: "",
+    servers: [
+      // { urls: "turn:SERVER:3478", username: "BENUTZER", credential: "PASSWORT" },
+    ],
+  },
+
   // Design: "elegant" (schwarz-weiss) oder "girlie" (rosa)
   theme: "elegant",
 

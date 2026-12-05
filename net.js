@@ -1,3 +1,4 @@
+import { CONFIG } from "./config.js?v=202612051823";
 // ============================================================
 //  NETZWERK
 //  Die Spielleitung (Laptop/TV) ist der "Server". Die Handys
@@ -23,8 +24,30 @@ export function randomId() {
   return Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-function peerOptions() {
-  return { debug: 1 };
+// Verbindungs-Server (STUN/TURN). TURN leitet weiter, wenn Handy und Laptop
+// in verschiedenen Netzen sind (fremdes WLAN, mobile Daten).
+let iceCache = null;
+async function iceServers() {
+  if (iceCache) return iceCache;
+  const list = [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun.relay.metered.ca:80" }];
+  const t = CONFIG.turn || {};
+  try {
+    if (t.credentialsUrl) {
+      const r = await fetch(t.credentialsUrl);
+      const extra = await r.json();
+      if (Array.isArray(extra)) list.push(...extra);
+    }
+  } catch (e) { console.warn("TURN-Zugangsdaten konnten nicht geladen werden", e); }
+  if (Array.isArray(t.servers)) list.push(...t.servers.filter((x) => x && x.urls));
+  iceCache = list;
+  return list;
+}
+async function peerOptions() {
+  return { debug: 1, config: { iceServers: await iceServers() } };
+}
+export function hasTurn() {
+  const t = CONFIG.turn || {};
+  return !!(t.credentialsUrl || (Array.isArray(t.servers) && t.servers.some((x) => x && x.urls && x.username)));
 }
 
 // ---------------------------------------------------------------- HOST
@@ -52,14 +75,16 @@ function peerHost(code, h) {
     destroy() { destroyed = true; peer && peer.destroy(); },
   };
 
-  function start(resolve) {
+  let opts = null;
+  async function start(resolve) {
+    opts ||= await peerOptions();
     if (typeof Peer === "undefined") {
       h.onStatus?.("Verbindungs-Baustein (PeerJS) konnte nicht geladen werden. Ist der Laptop online?", false);
       return;
     }
     h.onStatus?.("Verbinde mit dem Vermittlungsdienst…", null);
     // eslint-disable-next-line no-undef
-    peer = new Peer(PREFIX + currentCode, peerOptions());
+    peer = new Peer(PREFIX + currentCode, opts);
     peer.on("open", () => { h.onStatus?.("Bereit für Handys", true); resolve?.(currentCode); resolve = null; });
     peer.on("connection", (conn) => {
       const connId = conn.connectionId;
@@ -134,14 +159,16 @@ function peerClient(code, h) {
 
   function setStatus(s) { h.onStatus?.(s); }
 
-  function connect() {
+  let clientOpts = null;
+  async function connect() {
     if (closed) return;
+    clientOpts ||= await peerOptions();
     clearTimeout(retryTimer);
     setStatus("connecting");
     if (typeof Peer === "undefined") { h.onError?.("Der Verbindungs-Baustein konnte nicht geladen werden. Hast du Internet?"); scheduleRetry(); return; }
     if (!peer || peer.destroyed) {
       // eslint-disable-next-line no-undef
-      peer = new Peer(peerOptions());
+      peer = new Peer(clientOpts);
       peer.on("open", openConn);
       peer.on("error", (err) => {
         console.warn("peer error", err.type);
