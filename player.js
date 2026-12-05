@@ -135,10 +135,10 @@ function sJoin() {
     ${garlandHTML()}
     <h1>${CONFIG.festive ? `${esc(CONFIG.festiveTitle)} ${esc(CONFIG.hostName)}${age}` : esc(CONFIG.title)}</h1>
     <div class="preview" id="prev"></div>
-    <label class="field">${esc(CONFIG.nameLabel)}
-      <input id="name" maxlength="24" autocomplete="nickname" placeholder="z.B. Tante Vreni oder Team Fussball" value="${esc(form.name)}">
+    <label class="field">${esc(CONFIG.groups ? CONFIG.nameLabelGroups : CONFIG.nameLabel)}
+      <input id="name" maxlength="24" autocomplete="nickname" placeholder="${esc(CONFIG.groups ? CONFIG.namePlaceholderGroups : "z.B. Tante Vreni oder Team Fussball")}" value="${esc(form.name)}">
     </label>
-    <div class="field"><span>${esc(fill("Woher kennst du {name}?"))} <small class="muted">(optional)</small></span>
+    <div class="field"><span>${esc(fill(CONFIG.groups ? "Woher kennt ihr {name}?" : "Woher kennst du {name}?"))} <small class="muted">(optional)</small></span>
       <div class="outfits">${CONFIG.outfits.map((o) => `<button type="button" data-o="${o.id}"><span>${o.emoji}</span>${esc(o.label)}</button>`).join("")}</div>
     </div>
     ${CONFIG.avatarCustomization ? customizer() : ""}

@@ -62,21 +62,38 @@ export function garlandStrip() {
 // Kurzanleitung "So geht's". settings = { rounds, time, source }
 export function howtoSteps({ rounds, time, source }) {
   const r = rounds === 1 ? "einer Runde" : `${rounds} Runden`;
+  const n = esc(CONFIG.hostName);
+  const write = { icon: "✍️", title: "Meme schreiben", text: `Pro Bild habt ihr ${time} Sekunden, bis alle ${CONFIG.candles} Kerzen aus sind. Text in einen Balken oder in Sprechblasen schreiben.` };
+  const points = CONFIG.votes.map((v) => `${v.emoji} ${v.points}`).join(" · ");
+  const finale = { icon: "🏆", title: "Siegerehrung", text: `Nach ${r} werden die offiziellen Meme-Sieger gekürt.` };
+  if (CONFIG.groups) {
+    return [
+      { icon: "👯", title: "Gruppe bilden", text: `Tut euch mit den Leuten zusammen, mit denen ihr ${n} kennt. Zum Beispiel aus dem Studium? Dann seid ihr Team Studium!` },
+      { icon: "📱", title: "Einer scannt", text: `Eine Person pro Gruppe scannt den QR-Code, gibt den Gruppennamen ein und zieht ${n} das passende Outfit an.` },
+      source === "players"
+        ? { icon: "📸", title: "Fotos hochladen", text: `Dieselbe Person lädt für die Gruppe 1 bis ${CONFIG.maxUploadsPerPlayer} Fotos hoch, gerne mit der Geschichte dazu.` }
+        : { icon: "🖼️", title: "Die Fotos", text: "Die Spielleitung hat die Fotos schon ausgesucht. Lasst euch überraschen!" },
+      { ...write, text: write.text.replace("Text in", "Gemeinsam überlegen, dann Text in") },
+      { icon: "😂", title: "Bewerten", text: `Alle Memes erscheinen auf dem Handy: ${points} Punkte. Das eigene Meme bewertet eure Gruppe nicht.` },
+      finale,
+    ];
+  }
   return [
-    { icon: "📱", title: "Mitmachen", text: `QR-Code scannen, Namen eingeben und ${esc(CONFIG.hostName)} ein Outfit anziehen: Woher kennst du ${esc(CONFIG.hostName)}?` },
+    { icon: "📱", title: "Mitmachen", text: `QR-Code scannen, Namen eingeben und ${n} ein Outfit anziehen: Woher kennst du ${n}?` },
     source === "players"
       ? { icon: "📸", title: "Fotos hochladen", text: `Nach dem Start lädt jede Person 1 bis ${CONFIG.maxUploadsPerPlayer} Fotos hoch, gerne mit der Geschichte dazu.` }
       : { icon: "🖼️", title: "Die Fotos", text: "Die Spielleitung hat die Fotos schon ausgesucht. Lasst euch überraschen!" },
-    { icon: "✍️", title: "Meme schreiben", text: `Pro Bild habt ihr ${time} Sekunden, bis alle ${CONFIG.candles} Kerzen aus sind. Text in einen Balken oder in Sprechblasen schreiben.` },
-    { icon: "😂", title: "Bewerten", text: `Alle Memes erscheinen auf dem Handy: ${CONFIG.votes.map((v) => `${v.emoji} ${v.points}`).join(" · ")} Punkte. Das eigene Meme bewertet man nicht.` },
-    { icon: "🏆", title: "Siegerehrung", text: `Nach ${r} werden die offiziellen Meme-Sieger gekürt.` },
+    write,
+    { icon: "😂", title: "Bewerten", text: `Alle Memes erscheinen auf dem Handy: ${points} Punkte. Das eigene Meme bewertet man nicht.` },
+    finale,
   ];
 }
 
 export function howtoHTML(settings, { compact = false } = {}) {
   if (!CONFIG.showHowto) return "";
-  return `<div class="howto ${compact ? "compact" : ""}">
+  const steps = howtoSteps(settings);
+  return `<div class="howto ${compact ? "compact" : ""}" style="--n:${steps.length}">
     <h3>So geht's</h3>
-    <ol>${howtoSteps(settings).map((st, i) => `<li style="--c:${COLORS[i % COLORS.length]}"><span class="hi">${st.icon}</span><div><b>${st.title}</b><p>${st.text}</p></div></li>`).join("")}</ol>
+    <ol>${steps.map((st, i) => `<li style="--c:${COLORS[i % COLORS.length]}"><span class="hi">${st.icon}</span><div><b>${st.title}</b><p>${st.text}</p></div></li>`).join("")}</ol>
   </div>`;
 }

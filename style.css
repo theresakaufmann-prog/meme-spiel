@@ -470,7 +470,7 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--i
 .howto-wrap { grid-column: 1 / -1; }
 .howto { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.2em 1.6em 1.4em; }
 .howto h3 { text-align: center; margin: 0 0 0.8em; }
-.howto ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.2em; counter-reset: step; }
+.howto ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n, 5), 1fr); gap: 1.2em; counter-reset: step; }
 .howto li { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.4em; counter-increment: step; }
 .howto .hi { width: 58px; height: 58px; border-radius: 50%; background: var(--c); display: grid; place-items: center; font-size: 1.7em; position: relative; }
 .howto .hi::after { content: counter(step); position: absolute; top: -4px; right: -6px; width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 1px solid var(--line); font-size: 0.45em; font-weight: 600; display: grid; place-items: center; }
@@ -484,3 +484,4 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--i
 .howto.compact p { font-size: 0.88em; }
 .p-wait { min-height: auto; padding-top: 0.5em; }
 @media (max-width: 1000px) { .howto ol { grid-template-columns: 1fr 1fr; } }
+.howto.compact ol { grid-template-columns: 1fr; }

@@ -17,8 +17,14 @@ export const CONFIG = {
   // Design: "elegant" (schwarz-weiss) oder "girlie" (rosa)
   theme: "elegant",
 
+  // Gruppen-Spiel: zuerst Gruppen bilden, pro Gruppe scannt eine Person.
+  // false = alle spielen einzeln mit dem eigenen Handy
+  groups: true,
+
   // Text im Beitritts-Formular
   nameLabel: "Dein Name oder Gruppenname",
+  nameLabelGroups: "Name eurer Gruppe",
+  namePlaceholderGroups: "z.B. Team Studium",
 
   // Grenzen
   maxPlayers: 16,
