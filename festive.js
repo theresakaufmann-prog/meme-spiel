@@ -58,3 +58,25 @@ export function garlandHTML() {
 export function garlandStrip() {
   return garlandSVG(8, { swags: 5, sag: 16, height: 84 });
 }
+
+// Kurzanleitung "So geht's". settings = { rounds, time, source }
+export function howtoSteps({ rounds, time, source }) {
+  const r = rounds === 1 ? "einer Runde" : `${rounds} Runden`;
+  return [
+    { icon: "📱", title: "Mitmachen", text: `QR-Code scannen, Namen eingeben und ${esc(CONFIG.hostName)} ein Outfit anziehen: Woher kennst du ${esc(CONFIG.hostName)}?` },
+    source === "players"
+      ? { icon: "📸", title: "Fotos hochladen", text: `Nach dem Start lädt jede Person 1 bis ${CONFIG.maxUploadsPerPlayer} Fotos hoch, gerne mit der Geschichte dazu.` }
+      : { icon: "🖼️", title: "Die Fotos", text: "Die Spielleitung hat die Fotos schon ausgesucht. Lasst euch überraschen!" },
+    { icon: "✍️", title: "Meme schreiben", text: `Pro Bild habt ihr ${time} Sekunden, bis alle ${CONFIG.candles} Kerzen aus sind. Text in einen Balken oder in Sprechblasen schreiben.` },
+    { icon: "😂", title: "Bewerten", text: `Alle Memes erscheinen auf dem Handy: ${CONFIG.votes.map((v) => `${v.emoji} ${v.points}`).join(" · ")} Punkte. Das eigene Meme bewertet man nicht.` },
+    { icon: "🏆", title: "Siegerehrung", text: `Nach ${r} werden die offiziellen Meme-Sieger gekürt.` },
+  ];
+}
+
+export function howtoHTML(settings, { compact = false } = {}) {
+  if (!CONFIG.showHowto) return "";
+  return `<div class="howto ${compact ? "compact" : ""}">
+    <h3>So geht's</h3>
+    <ol>${howtoSteps(settings).map((st, i) => `<li style="--c:${COLORS[i % COLORS.length]}"><span class="hi">${st.icon}</span><div><b>${st.title}</b><p>${st.text}</p></div></li>`).join("")}</ol>
+  </div>`;
+}

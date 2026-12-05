@@ -76,6 +76,9 @@ export const CONFIG = {
   // So sieht die Standard-Figur (Adi) aus
   defaultLook: { skin: 2, hair: "short", hairColor: 1 },
 
+  // Kurzanleitung "So geht's" (Lobby und Handy-Wartebereich) ein-/ausschalten
+  showHowto: true,
+
   // Überschrift, wenn nach dem Bewerten die Geschichte zum Bild kommt
   storyTitle: "So, jetzt erfahren wir noch etwas mehr über die Hintergründe des Bildes",
 

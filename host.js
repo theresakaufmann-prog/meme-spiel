@@ -9,7 +9,7 @@ import { avatarSVG } from "./avatar.js";
 import { createTimer, TIMER_TYPES } from "./timers.js";
 import { renderMeme, compressImage, slotsOf, cleanLayout, PLAIN } from "./meme.js";
 import { $, $$, esc, el, shuffle, confetti } from "./util.js";
-import { bannerHTML, garlandStrip, FESTIVE_COLORS } from "./festive.js";
+import { bannerHTML, garlandStrip, FESTIVE_COLORS, howtoHTML } from "./festive.js";
 
 // ---------------------------------------------------------------- Zustand
 document.documentElement.classList.add("theme-" + (CONFIG.theme || "elegant"));
@@ -220,6 +220,7 @@ function viewFor(p) {
     source: S.settings.source,
     maxUploads: CONFIG.maxUploadsPerPlayer,
     playerCount: playersList().length,
+    settings: { rounds: plannedRounds(), time: S.settings.time, source: S.settings.source },
   };
   if (!p) return v;
   if (S.phase === "upload") {
@@ -558,12 +559,13 @@ function viewLobby() {
       <button class="big primary" id="start">Los geht's!</button>
       <p class="muted" id="starthint"></p>
     </section>
+    <section class="howto-wrap" id="howto"></section>
   </main>`);
   v.querySelector("#rounds").value = S.settings.rounds;
   v.querySelector("#time").value = S.settings.time;
   v.querySelector("#timer").value = S.settings.timer;
-  v.querySelector("#rounds").onchange = (e) => { S.settings.rounds = +e.target.value; updateStartButton(); };
-  v.querySelector("#time").onchange = (e) => (S.settings.time = +e.target.value);
+  v.querySelector("#rounds").onchange = (e) => { S.settings.rounds = +e.target.value; updateStartButton(); renderHowto(); pushAll(); };
+  v.querySelector("#time").onchange = (e) => { S.settings.time = +e.target.value; renderHowto(); pushAll(); };
   v.querySelector("#timer").onchange = (e) => (S.settings.timer = e.target.value);
   v.querySelectorAll("#src button").forEach((b) => {
     b.classList.toggle("on", b.dataset.v === S.settings.source);
@@ -572,11 +574,22 @@ function viewLobby() {
       v.querySelectorAll("#src button").forEach((x) => x.classList.toggle("on", x === b));
       renderUploads();
       updateStartButton();
+      renderHowto();
       pushAll();
     };
   });
   v.querySelector("#start").onclick = startGame;
   return v;
+}
+
+// Anleitung mit den aktuellen Einstellungen (Runden = so viele, wie wirklich gespielt werden)
+function plannedRounds() {
+  const ni = S.settings.source === "host" ? availableImages().length : Infinity;
+  return Math.max(1, Math.min(S.settings.rounds, ni || S.settings.rounds));
+}
+function renderHowto() {
+  const box = $("#howto");
+  if (box) box.innerHTML = howtoHTML({ rounds: plannedRounds(), time: S.settings.time, source: S.settings.source });
 }
 
 function drawQR() {
@@ -656,6 +669,8 @@ function renderUploads() {
     }
     renderUploads();
     updateStartButton();
+    renderHowto();
+    pushAll();
   };
   box.querySelectorAll(".thumb").forEach((t) => {
     t.querySelector(".del").onclick = (e) => {
@@ -929,7 +944,7 @@ function viewFinal() {
 }
 
 const afterRender = {
-  lobby() { drawQR(); renderPlayers(); renderUploads(); updateStartButton(); },
+  lobby() { drawQR(); renderPlayers(); renderUploads(); updateStartButton(); renderHowto(); },
   upload() { renderPlayers(); updateStartButton(); },
   write() {
     timer = createTimer(S.settings.timer, $("#timerbox"), { candles: CONFIG.candles });

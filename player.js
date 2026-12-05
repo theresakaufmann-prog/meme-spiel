@@ -6,7 +6,7 @@ import { createClient, randomId, keepAwake } from "./net.js";
 import { avatarSVG, SKIN_TONES, HAIR_COLORS, HAIR_STYLES } from "./avatar.js";
 import { renderMeme, memeComposer, compressImage, slotsOf, DEFAULT_LAYOUT } from "./meme.js";
 import { $, $$, esc, el, pick, confetti } from "./util.js";
-import { garlandHTML } from "./festive.js";
+import { garlandHTML, howtoHTML } from "./festive.js";
 
 document.documentElement.classList.add("theme-" + (CONFIG.theme || "elegant"));
 const params = new URLSearchParams(location.search);
@@ -113,7 +113,7 @@ function update() {
   if (screenKey.startsWith("write")) updWrite();
   if (screenKey.startsWith("vote")) updVote();
   if (screenKey === "upload") updUpload();
-  if (screenKey === "lobby") { const c = $("#pc"); if (c) c.textContent = view.playerCount; }
+  if (screenKey === "lobby") updLobby();
 }
 
 function renderStatus() {
@@ -185,12 +185,21 @@ function sLobby() {
     <div class="bob">${avatarSVG(view.me.look, 150)}</div>
     <h2>${esc(view.me.name)}</h2>
     <p class="quote" id="quote">${esc(quote())}</p>
-    <p class="muted"><span id="pc">${view.playerCount}</span> sind schon dabei</p>
+    <p class="muted" id="pc"></p>
     <button class="ghost" id="edit">Name oder Figur ändern</button>
+    <div id="phowto"></div>
   </main>`);
+  setTimeout(updLobby, 0);
   quoteTimer = setInterval(() => { const q = $("#quote"); if (q) { q.classList.remove("fade"); void q.offsetWidth; q.classList.add("fade"); q.textContent = quote(); } }, 7000);
   v.querySelector("#edit").onclick = () => { editing = true; render(true); };
   return v;
+}
+
+function updLobby() {
+  const c = $("#pc");
+  if (c) c.textContent = view.playerCount === 1 ? "Du bist die erste Person hier 🎉" : `${view.playerCount} sind schon dabei`;
+  const h = $("#phowto");
+  if (h && view.settings) h.innerHTML = howtoHTML(view.settings, { compact: true });
 }
 
 // ---- Fotos hochladen
