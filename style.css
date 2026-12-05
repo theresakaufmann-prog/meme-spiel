@@ -167,8 +167,8 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--i
 /* Schreiben & Bewerten */
 .write, .vote { display: grid; grid-template-columns: 1fr minmax(280px, 25vw); gap: 2.4em; align-items: center; }
 .stage { display: flex; justify-content: center; align-items: center; min-height: 0; }
-.stage .meme .meme-img img { max-height: calc(100vh - 140px - 30vh); }
-.stage .meme.bubbly .meme-img img { max-height: calc(100vh - 150px); }
+.stage .meme .meme-img img { max-height: calc(100vh - 190px - 30vh); }
+.stage .meme.bubbly .meme-img img { max-height: calc(100vh - 200px); }
 .write aside, .vote aside { display: flex; flex-direction: column; gap: 1em; align-items: stretch; }
 .write aside h3 { font-size: 0.72em; font-family: var(--font); text-transform: uppercase; letter-spacing: 0.24em; color: var(--muted); font-weight: 500; margin: 0.6em 0 0; }
 #timerbox { width: 100%; }
@@ -283,7 +283,7 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--i
 .ck-wick { stroke: var(--cake-line); stroke-width: 1.5; }
 .ck-flame { fill: var(--gold); }
 .ck-flame-in { fill: #fff6d8; }
-.timer-cake .flame { transform-origin: 0 -44px; animation: flicker 0.9s infinite ease-in-out; transition: opacity 0.2s; }
+.timer-cake .flame { transform-origin: 0 -44px; scale: 0.8; animation: flicker 0.9s infinite ease-in-out; transition: opacity 0.2s; }
 .timer-cake .candle.out .flame { opacity: 0; animation: none; }
 .timer-cake .smoke { opacity: 0; fill: #bdbab3; }
 .timer-cake .candle.puff .smoke { animation: smoke 1.4s ease-out forwards; }
@@ -360,3 +360,108 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--i
   .write, .vote, .res-wrap, .final-grid { grid-template-columns: 1fr; }
   .rank-grid { grid-template-columns: 1fr; }
 }
+
+/* ---------------- Festlich: Girlanden, Happy Birthday, 30 ---------------- */
+.festive { position: relative; text-align: center; }
+.festive::before { content: ""; position: absolute; inset: 40px 0 -10px; pointer-events: none; opacity: 0.55;
+  background-image:
+    radial-gradient(circle, #FF6FA8 2.5px, transparent 3px), radial-gradient(circle, #FFD23F 2.5px, transparent 3px),
+    radial-gradient(circle, #4CC9F0 2px, transparent 2.5px), radial-gradient(circle, #3DDC97 2px, transparent 2.5px);
+  background-size: 140px 120px, 180px 150px, 110px 130px, 160px 100px;
+  background-position: 10px 20px, 70px 60px, 40px 90px, 120px 10px; }
+.garland { width: 100%; height: auto; display: block; overflow: visible; }
+.garland .flag { animation: sway 3s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0; }
+@keyframes sway { 50% { rotate: 4deg; } }
+.festive-title { position: relative; display: flex; align-items: center; justify-content: center; gap: 0.35em; flex-wrap: wrap; margin-top: 0.1em; line-height: 1; }
+.festive-title .age { margin-left: 0.15em; }
+.festive-title .fh, .festive-title .fname { font-family: var(--font-display); font-style: italic; font-weight: 600; font-size: 2.6em; }
+.festive-title .age { display: inline-flex; gap: 0.02em; }
+.festive-title .age b { font-family: var(--font-display); font-weight: 700; font-size: 4.6em; line-height: 0.9; color: var(--c);
+  -webkit-text-stroke: 2px #141414; paint-order: stroke fill; text-shadow: 4px 4px 0 #141414; display: inline-block; animation: hop 2.4s ease-in-out infinite; animation-delay: var(--d); }
+@keyframes hop { 0%, 70%, 100% { transform: translateY(0); } 80% { transform: translateY(-10px) rotate(-4deg); } }
+.festive.compact .festive-title .fh, .festive.compact .festive-title .fname { font-size: 1.7em; }
+.festive.compact .festive-title .age b { font-size: 3em; }
+.lobby-banner { grid-column: 1 / -1; margin: -1.6em 0 0; }
+.lobby-banner .garland { height: 100px; width: auto; max-width: 100%; margin: 0 auto; }
+.lobby-banner .festive-title .age b { font-size: 4.4em; }
+.lobby-banner .festive-title { margin-top: 0; }
+.lobby-banner .festive-title .fh, .lobby-banner .festive-title .fname { font-size: 2.4em; }
+.lobby-banner .festive-title .age b { font-size: 4em; }
+.lobby .qr { width: min(100%, 270px); }
+.landing .festive { margin: -8vh -1.4em 1.2em; }
+.landing .festive-title { margin-top: 0.2em; }
+.landing-sub { font-style: italic; font-size: 2.2em; margin: 0.2em 0 0; }
+.festive-strip { margin: -0.8em -1.2em 0.6em; }
+.festive-strip .garland { height: auto; width: 100%; }
+.p-wait .festive-strip { align-self: stretch; margin-bottom: 1.5em; }
+.mini-age { display: inline-block; color: #FF6FA8; -webkit-text-stroke: 1.5px #141414; paint-order: stroke fill; text-shadow: 2px 2px 0 #141414; font-style: normal; font-weight: 700; }
+.upload-note { text-align: center; font-size: 1.15em; line-height: 1.45; border: 1.5px dashed var(--ink); border-radius: var(--radius); padding: 0.9em; margin: 0.4em 0 0.6em; background: #FFF8DC; }
+@media (max-width: 600px) {
+  .festive-title .fh, .festive-title .fname { font-size: 1.8em; }
+  .festive-title .age b { font-size: 3.2em; -webkit-text-stroke: 1.5px #141414; text-shadow: 3px 3px 0 #141414; }
+}
+
+/* ---------------- Festlich auf dem grossen Bildschirm ---------------- */
+.head-wrap { position: relative; }
+.host-garland { height: 44px; overflow: visible; pointer-events: none; }
+.host-garland .garland { width: 100%; height: auto; display: block; }
+.is-festive .topbar { margin-top: -6px; border-bottom: 0; background-image: linear-gradient(90deg, #FF6FA8, #FFD23F, #3DDC97, #4CC9F0, #B388EB, #FF9F43); background-size: 100% 3px; background-repeat: no-repeat; background-position: bottom; }
+.is-festive .topbar .round { font-weight: 600; color: #141414; }
+.is-festive .vote-count, .is-festive .eyebrow { color: #E24B8B; }
+.is-festive .results h1, .is-festive .story h1 { text-decoration: underline; text-decoration-color: #FFD23F; text-decoration-thickness: 6px; text-underline-offset: 6px; text-decoration-skip-ink: none; }
+.is-festive .rank-card.first .rank-head { border-bottom: 3px solid #FFD23F; }
+.is-festive .pod.first .block { background: linear-gradient(135deg, #FF6FA8, #FFD23F); color: #141414; }
+.is-festive .pod.second .block { background: #4CC9F0; }
+.is-festive .pod.third .block { background: #3DDC97; }
+.final .hb .festive { margin: 0 0 0.4em; }
+.final .hb .festive::before { display: none; }
+.final .hb .festive-title .fh, .final .hb .festive-title .fname { font-size: 2.1em; }
+.final .hb .festive-title .age b { font-size: 3.4em; }
+.phase-final .host-garland { height: 64px; }
+
+/* ---------------- Meme gestalten (Handy) ---------------- */
+.composer .comp-seg { margin-bottom: 0.6em; }
+.composer .comp-seg button { font-size: 0.68rem; }
+.composer .ed-stage { margin: 0.4em 0; }
+.composer .ed-stage .meme-img img { max-height: 40vh; }
+.composer .meme.bubbly .meme-img { cursor: crosshair; touch-action: none; }
+.composer .ed-hint { text-align: center; color: var(--muted); font-size: 0.85em; min-height: 1.2em; }
+.composer .ed-tools { display: flex; gap: 0.4em; justify-content: center; margin-top: 0.5em; }
+.composer .ed-tools button { padding: 0.6em 0.9em; font-size: 0.7rem; }
+.bubble .rs { position: absolute; right: -14px; bottom: -14px; width: 28px; height: 28px; border-radius: 50%; background: #FFD23F; border: 2px solid #141414; cursor: nwse-resize; touch-action: none; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+.bubble .rs::after { content: "⤡"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 15px; line-height: 1; color: #141414; }
+
+/* ---------------- Upload mit Geschichte ---------------- */
+.pending-card { margin-top: 1em; }
+.pending-img { width: 100%; max-height: 36vh; object-fit: contain; background: var(--soft); border-radius: var(--radius); display: block; }
+.pending-card .field textarea { margin-top: 0.6em; font-size: 1.4em; text-transform: none; letter-spacing: 0; }
+.story-thumb { width: 100%; max-height: 34vh; object-fit: contain; background: var(--soft); margin: 0.6em 0; display: block; }
+.modal-box textarea { font-size: 1.05em; }
+
+/* ---------------- Bewerten ---------------- */
+.p-vote .pmeme, .p-vote .vote-meme { margin: 0.6em 0 0.4em; }
+.p-vote .pmeme .meme-img img { max-height: 34vh; }
+.p-vote h2 { font-size: 1.6em; margin: 0.4em 0 0; }
+.p-vote.mine h2 { font-size: 1.9em; }
+.vote-btns { margin-top: 0.8em; }
+.vote-btns button { padding: 0.7em 0.4em; }
+.vote-btns button span { font-size: 2.8em; }
+.beer { background: #FFF8DC; border: 1.5px dashed #141414; padding: 0.8em 1em; border-radius: var(--radius); font-size: 1.15em; text-align: center; animation: wobble 1.2s ease-in-out infinite; }
+.beer small { display: block; margin-top: 0.3em; color: var(--muted); font-size: 0.75em; }
+@keyframes wobble { 50% { transform: rotate(-1.5deg) scale(1.02); } }
+.small-btn { align-self: flex-start; font-size: 0.7rem; padding: 0.6em 1em; }
+.nudge { position: fixed; inset: 0; z-index: 70; background: rgba(20,20,20,.45); display: grid; place-items: center; padding: 1.4em; animation: fadein 0.2s; }
+.nudge-box { background: #fff; border: 2px solid #141414; border-radius: 18px; padding: 1.4em; text-align: center; box-shadow: 6px 6px 0 #FFD23F; animation: pump 0.6s ease-out; max-width: 340px; }
+.nudge-emoji { font-size: 4rem; animation: wobble 0.8s ease-in-out infinite; }
+.nudge-box p { font-family: var(--font-display); font-style: italic; font-weight: 600; font-size: 1.8em; margin: 0.2em 0 0.8em; line-height: 1.15; }
+@keyframes pump { 0% { transform: scale(0.3); } 60% { transform: scale(1.12); } 80% { transform: scale(0.96); } 100% { transform: scale(1); } }
+
+/* ---------------- Geschichte zum Bild ---------------- */
+.story { display: grid; grid-template-columns: 1.2fr 1fr; gap: 3em; align-items: center; }
+.story-img .meme-img img { max-height: calc(100vh - 220px); }
+.story-text h1 { font-size: 2.4em; line-height: 1.15; }
+.story-text blockquote { font-family: var(--font-display); font-style: italic; font-size: 1.9em; line-height: 1.35; margin: 0.6em 0; padding-left: 0.8em; border-left: 4px solid #FFD23F; white-space: pre-wrap; }
+.story-by { display: flex; align-items: center; gap: 0.6em; color: var(--muted); margin-bottom: 1.6em; }
+.story-by b { color: var(--text); font-weight: 500; }
+.story .big { max-width: 420px; }
+@media (max-width: 1000px) { .story { grid-template-columns: 1fr; } }

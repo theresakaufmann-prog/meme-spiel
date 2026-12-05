@@ -10,9 +10,9 @@
 </head>
 <body>
 <main class="landing">
+  <div id="banner"></div>
   <div class="eyebrow">Das Partyspiel</div>
-  <h1>Make it Meme</h1>
-  <p class="lead">Für Geburtstage, Feste und lange Abende.</p>
+  <h2 class="landing-sub">Make it Meme</h2>
   <div class="landing-cards">
     <a class="card landing-card" id="hostlink" href="host.html">
       <span class="eyebrow">Laptop oder TV</span><b>Spiel leiten</b>
@@ -25,7 +25,11 @@
     </form>
   </div>
 </main>
-<script>
+<script type="module">
+  import { bannerHTML } from "./festive.js";
+  import { CONFIG } from "./config.js";
+  document.getElementById("banner").innerHTML = bannerHTML();
+  if (!CONFIG.festive) document.querySelector(".landing-sub").outerHTML = "<h1>Make it Meme</h1>";
   const local = new URLSearchParams(location.search).has("local");
   if (local) document.getElementById("hostlink").href = "host.html?local=1";
   document.getElementById("joinform").onsubmit = (e) => {

@@ -24,11 +24,11 @@ export function pick(arr) {
   return arr[Math.floor(Math.random() * arr.length)];
 }
 
-export function confetti(n = 120) {
+export function confetti(n = 120, palette = null) {
   const box = document.createElement("div");
   box.className = "confetti";
   const cs = getComputedStyle(document.documentElement);
-  const colors = ["--ink", "--gold", "--line", "--muted"].map((v) => cs.getPropertyValue(v).trim() || "#141414");
+  const colors = palette || ["--ink", "--gold", "--line", "--muted"].map((v) => cs.getPropertyValue(v).trim() || "#141414");
   for (let i = 0; i < n; i++) {
     const p = document.createElement("i");
     p.style.left = Math.random() * 100 + "%";

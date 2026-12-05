@@ -4,8 +4,9 @@
 import { CONFIG, fill } from "./config.js";
 import { createClient, randomId, keepAwake } from "./net.js";
 import { avatarSVG, SKIN_TONES, HAIR_COLORS, HAIR_STYLES } from "./avatar.js";
-import { renderMeme, updateTexts, layoutEditor, compressImage, slotsOf, validLayout, DEFAULT_LAYOUT } from "./meme.js";
+import { renderMeme, memeComposer, compressImage, slotsOf, DEFAULT_LAYOUT } from "./meme.js";
 import { $, $$, esc, el, pick, confetti } from "./util.js";
+import { garlandHTML } from "./festive.js";
 
 document.documentElement.classList.add("theme-" + (CONFIG.theme || "elegant"));
 const params = new URLSearchParams(location.search);
@@ -38,19 +39,19 @@ let status = "connecting";
 let editing = false;
 let screenKey = "";
 const images = {}; // id -> { data, layout }
-const drafts = {}; // round -> texts
+const drafts = {}; // round -> { layout, texts }
 const myUploads = {}; // id -> { data, layout }
 let sentFinalDraft = -1;
 let quoteTimer = null;
 let localDeadline = 0;
-let voteLocalDeadline = 0;
 
 const client = createClient(room, {
   onStatus: (s) => { status = s; renderStatus(); },
   onOpen: () => { client.send({ t: "hello", pid }); },
   onMessage: (msg) => {
     if (!msg) return;
-    if (msg.t === "image") { images[msg.id] = { data: msg.data, layout: msg.layout }; render(true); return; }
+    if (msg.t === "image") { const had = !!images[msg.id]; images[msg.id] = { data: msg.data }; if (!had) render(true); return; }
+    if (msg.t === "nudge") { showNudge(msg.text); return; }
     if (msg.t === "view") { view = msg; onView(); return; }
     if (msg.t === "kicked") { view = null; editing = true; localStorage.removeItem(pidKey); pid = randomId(); localStorage.setItem(pidKey, pid); client.send({ t: "hello", pid }); render(true); return; }
     if (msg.t === "error") { alert(msg.text); }
@@ -62,13 +63,16 @@ function send(msg) { return client.send(msg); }
 function onView() {
   if (view.phase === "write" && view.round) {
     localDeadline = Date.now() + view.round.remainingMs;
-    if (!drafts[view.round.idx] && view.round.texts?.length) drafts[view.round.idx] = [...view.round.texts];
+    // nach Neuladen: Entwurf vom Spiel zurückholen
+    if (!drafts[view.round.idx] && (view.round.texts?.length || view.round.layout))
+      drafts[view.round.idx] = { layout: view.round.layout || { ...DEFAULT_LAYOUT }, texts: [...(view.round.texts || [])] };
     if (view.round.ending && sentFinalDraft !== view.round.idx) {
       sentFinalDraft = view.round.idx;
-      send({ t: "draft", round: view.round.idx, texts: drafts[view.round.idx] || [] });
+      const d = drafts[view.round.idx];
+      send({ t: "draft", round: view.round.idx, texts: d?.texts || [], layout: d?.layout });
     }
   }
-  if (view.phase === "vote" && view.vote) voteLocalDeadline = Date.now() + view.vote.remainingMs;
+  if (view.phase !== "vote" || view.vote?.voted || view.vote?.reveal) hideNudge();
   if (view.me && editing && view.phase !== "lobby") editing = false;
   render();
 }
@@ -82,7 +86,8 @@ function keyOf() {
     case "lobby": return "lobby";
     case "upload": return v.source === "players" ? "upload" : "lobby";
     case "write": return `write-${v.round.idx}-${images[v.round.imgId] ? 1 : 0}`;
-    case "vote": return `vote-${v.round.idx}-${v.vote.idx}-${v.vote.reveal}-${v.vote.mine}`;
+    case "vote": return `vote-${v.round.idx}-${v.vote.idx}-${v.vote.reveal}-${v.vote.mine}-${images[v.round.imgId] ? 1 : 0}`;
+    case "story": return `story-${v.round?.idx}`;
     case "results": return `results-${v.round?.idx}`;
     case "final": return "final";
   }
@@ -98,7 +103,7 @@ function render(force = false) {
   app.className = "player";
   app.appendChild(el(`<div id="conn" class="conn"></div>`));
   const screen = k.split("-")[0];
-  const fn = { wait: sWait, join: sJoin, lobby: sLobby, upload: sUpload, write: sWrite, vote: sVote, results: sResults, final: sFinal }[screen];
+  const fn = { wait: sWait, join: sJoin, lobby: sLobby, upload: sUpload, write: sWrite, vote: sVote, story: sStory, results: sResults, final: sFinal }[screen];
   app.appendChild(fn());
   renderStatus();
 }
@@ -125,8 +130,10 @@ function sWait() {
 
 // ---- Beitreten / Figur
 function sJoin() {
+  const age = CONFIG.festive && CONFIG.age ? ` <span class="mini-age">${esc(CONFIG.age)}</span>` : "";
   const v = el(`<main class="p-join">
-    <h1>${esc(CONFIG.title)}</h1>
+    ${garlandHTML()}
+    <h1>${CONFIG.festive ? `${esc(CONFIG.festiveTitle)} ${esc(CONFIG.hostName)}${age}` : esc(CONFIG.title)}</h1>
     <div class="preview" id="prev"></div>
     <label class="field">${esc(CONFIG.nameLabel)}
       <input id="name" maxlength="24" autocomplete="nickname" placeholder="z.B. Tante Vreni oder Team Fussball" value="${esc(form.name)}">
@@ -174,6 +181,7 @@ function customizer() {
 function sLobby() {
   const quote = () => fill(pick(CONFIG.waitingQuotes));
   const v = el(`<main class="p-center p-wait">
+    ${garlandHTML()}
     <div class="bob">${avatarSVG(view.me.look, 150)}</div>
     <h2>${esc(view.me.name)}</h2>
     <p class="quote" id="quote">${esc(quote())}</p>
@@ -191,7 +199,8 @@ let pending = null; // { id, data, editor }
 function sUpload() {
   const v = el(`<main class="p-upload">
     <h2>📸 Deine Fotos</h2>
-    <p class="muted" id="upinfo"></p>
+    <div class="upload-note">Du kannst <b>1 bis ${CONFIG.maxUploadsPerPlayer} Fotos</b> hochladen.<br>Schon <b>ein einziges</b> reicht!</div>
+    <p class="muted center" id="upinfo"></p>
     <div class="consent">
       <label><input type="checkbox" id="consent" ${consent ? "checked" : ""}> ${esc(CONFIG.consentText)}</label>
       <p class="muted small">${esc(CONFIG.privacyNote)}</p>
@@ -217,17 +226,20 @@ function sUpload() {
 
 function showPending(data) {
   const box = $("#pending");
-  box.innerHTML = `<div class="card"><p><b>Wo soll der Text hin?</b></p><div class="editor"></div>
+  box.innerHTML = `<div class="card pending-card">
+    <img class="pending-img" src="${data}" alt="">
+    <label class="field">Was steckt hinter dem Foto? <small class="muted">(optional)</small>
+      <textarea id="pstory" rows="3" maxlength="500" placeholder="Wird nach dem Bewerten allen erzählt, z.B. „Das war an Adis Maturreise …“"></textarea>
+    </label>
     <div class="row"><button class="ghost" id="pcancel">Abbrechen</button><button class="primary" id="psend">Hochladen</button></div></div>`;
-  const editor = layoutEditor(box.querySelector(".editor"), data, DEFAULT_LAYOUT);
-  pending = { id: randomId(), data, editor };
+  pending = { id: randomId(), data };
   $("#pickbtn").classList.add("hidden");
   box.querySelector("#pcancel").onclick = () => { pending = null; box.innerHTML = ""; updUpload(); };
   box.querySelector("#psend").onclick = () => {
     if (!consent) { alert("Bitte zuerst die Bestätigung oben ankreuzen."); return; }
-    const layout = validLayout(pending.editor.layout);
-    myUploads[pending.id] = { data: pending.data, layout };
-    if (!send({ t: "upload", id: pending.id, data: pending.data, layout, consent: true })) alert("Keine Verbindung, bitte nochmals versuchen.");
+    const story = $("#pstory").value.trim();
+    myUploads[pending.id] = { data: pending.data, story };
+    if (!send({ t: "upload", id: pending.id, data: pending.data, story, consent: true })) alert("Keine Verbindung, bitte nochmals versuchen.");
     pending = null;
     box.innerHTML = "";
     updUpload();
@@ -239,12 +251,16 @@ function updUpload() {
   const n = ids.length;
   const info = $("#upinfo");
   if (!info) return;
-  info.textContent = `${n} von ${view.maxUploads} Fotos hochgeladen. Warte danach auf den Start.`;
+  info.innerHTML = n === 0
+    ? "Noch kein Foto hochgeladen."
+    : n >= view.maxUploads
+      ? `✅ ${n} Fotos hochgeladen. Mehr geht nicht, jetzt einfach warten, bis es losgeht.`
+      : `✅ ${n} ${n === 1 ? "Foto" : "Fotos"} hochgeladen. Das reicht schon! Du kannst noch ${view.maxUploads - n} weitere hochladen oder einfach warten, bis es losgeht.`;
   const pickBtn = $("#pickbtn");
   pickBtn.classList.toggle("disabled", !consent || n >= view.maxUploads);
   pickBtn.querySelector("input").disabled = !consent || n >= view.maxUploads;
   pickBtn.classList.toggle("hidden", !!pending);
-  pickBtn.firstChild.textContent = n >= view.maxUploads ? "Maximum erreicht 🎉" : consent ? "+ Foto auswählen" : "Zuerst oben bestätigen";
+  pickBtn.firstChild.textContent = n >= view.maxUploads ? "Maximum erreicht 🎉" : !consent ? "Zuerst oben bestätigen" : n ? "+ Noch ein Foto (optional)" : "+ Foto auswählen";
   $("#mythumbs").innerHTML = ids
     .map((id) => `<div class="thumb" data-id="${id}">${myUploads[id] ? `<img src="${myUploads[id].data}">` : `<div class="noimg">📷</div>`}<button class="del">×</button></div>`)
     .join("");
@@ -253,35 +269,59 @@ function updUpload() {
 
 // ---- Meme schreiben
 let draftTimer = null;
+let composer = null;
 function sWrite() {
   const r = view.round;
   const img = images[r.imgId];
   if (!img) return el(`<main class="p-center"><div class="spinner"></div><h2>Bild wird geladen…</h2></main>`);
-  const slots = slotsOf(img.layout);
-  const texts = (drafts[r.idx] ||= slots.map(() => ""));
+  const d = (drafts[r.idx] ||= { layout: { ...DEFAULT_LAYOUT }, texts: [] });
   const v = el(`<main class="p-write">
     <div class="ptimer"><div class="ptimer-fill" id="ptf"></div><span id="pts"></span></div>
-    <div class="round-label">Bild ${r.idx + 1} / ${r.total}</div>
-    <div class="pmeme"></div>
-    <div class="inputs">${slots.map((s, i) => `<label>${esc(s)}<textarea rows="2" maxlength="140" data-i="${i}" placeholder="Schreib was Lustiges…">${esc(texts[i] || "")}</textarea></label>`).join("")}</div>
+    <div class="round-label">Bild ${r.idx + 1} / ${r.total} · Wo soll dein Text hin?</div>
+    <div class="composer"></div>
+    <div class="inputs"></div>
     <button class="big primary" id="submit">Fertig ✅</button>
     <p class="muted center" id="wstate"></p>
   </main>`);
-  const memeEl = renderMeme(img, texts, { placeholder: true });
-  v.querySelector(".pmeme").appendChild(memeEl);
-  v.querySelectorAll("textarea").forEach((ta) => {
-    ta.addEventListener("input", () => {
-      texts[+ta.dataset.i] = ta.value;
-      updateTexts(memeEl, img.layout, texts, true);
-      clearTimeout(draftTimer);
-      draftTimer = setTimeout(() => send({ t: "draft", round: r.idx, texts }), 250);
-    });
+  const inputs = v.querySelector(".inputs");
+  const sendDraft = () => {
+    clearTimeout(draftTimer);
+    draftTimer = setTimeout(() => send({ t: "draft", round: r.idx, texts: d.texts, layout: d.layout }), 250);
+  };
+  // Textfelder passend zum gewählten Layout
+  const buildInputs = () => {
+    const slots = slotsOf(d.layout);
+    d.texts = slots.map((_, i) => d.texts[i] || "");
+    inputs.innerHTML = slots.length
+      ? slots.map((sl, i) => `<label>${esc(sl)}<textarea rows="2" maxlength="140" data-i="${i}" placeholder="Schreib was Lustiges…">${esc(d.texts[i])}</textarea></label>`).join("")
+      : `<p class="muted center">Setz zuerst eine Sprechblase aufs Bild.</p>`;
+    inputs.querySelectorAll("textarea").forEach((ta) =>
+      ta.addEventListener("input", () => {
+        d.texts[+ta.dataset.i] = ta.value;
+        composer?.setTexts(d.texts);
+        sendDraft();
+      })
+    );
+    updWrite();
+  };
+  composer = memeComposer(v.querySelector(".composer"), img.data, {
+    layout: d.layout,
+    texts: d.texts,
+    onLayout: (layout) => {
+      const before = slotsOf(d.layout).length;
+      d.layout = layout;
+      if (slotsOf(layout).length !== before || inputs.children.length === 0) buildInputs();
+      composer?.setTexts(d.texts);
+      sendDraft();
+    },
   });
+  buildInputs();
   v.querySelector("#submit").onclick = () => {
-    if (view.round.submitted) send({ t: "unsubmit", round: r.idx, texts });
+    if (view.round.submitted) send({ t: "unsubmit", round: r.idx, texts: d.texts, layout: d.layout });
     else {
-      if (!texts.some((t) => t.trim())) { alert("Schreib zuerst etwas 😉"); return; }
-      send({ t: "submit", round: r.idx, texts });
+      if (d.layout.type === "bubbles" && !d.layout.bubbles.length) { alert("Setz zuerst eine Sprechblase aufs Bild 💬"); return; }
+      if (!d.texts.some((t) => t.trim())) { alert("Schreib zuerst etwas 😉"); return; }
+      send({ t: "submit", round: r.idx, texts: d.texts, layout: d.layout });
     }
   };
   setTimeout(updWrite, 0);
@@ -298,30 +338,67 @@ function updWrite() {
   b.classList.toggle("ghost", sub);
   b.disabled = over;
   $$(".inputs textarea").forEach((t) => (t.disabled = sub || over));
+  composer?.setLocked(sub || over);
   $("#wstate").textContent = over ? "⏰ Zeit ist um!" : sub ? "Abgegeben! Warte auf die anderen…" : "";
 }
 
-// ---- Bewerten
+// ---- Bewerten (ohne Zeitlimit)
+function voteMeme() {
+  const vt = view.vote;
+  const img = images[view.round.imgId];
+  const box = el(`<div class="pmeme"></div>`);
+  if (img) box.appendChild(renderMeme({ data: img.data, layout: vt.layout }, vt.texts));
+  return box;
+}
+
 function sVote() {
   const vt = view.vote;
-  if (vt.reveal) return el(`<main class="p-center"><div class="big-emoji">👀</div><h2>Auflösung auf dem grossen Bildschirm!</h2></main>`);
-  if (vt.mine) return el(`<main class="p-center"><div class="big-emoji">🤫</div><h2>Das ist dein Meme!</h2><p class="muted">Pokerface aufsetzen und nichts verraten.</p></main>`);
+  if (vt.reveal) {
+    const v = el(`<main class="p-vote"><div class="big-emoji">👀</div><h2>Auflösung auf dem grossen Bildschirm!</h2></main>`);
+    v.appendChild(voteMeme());
+    return v;
+  }
+  if (vt.mine) {
+    const v = el(`<main class="p-vote mine"><p class="muted">Meme ${vt.idx + 1} von ${vt.total}</p><h2>Dein Meme wird gerade bewertet 🤫</h2><p class="muted">Pokerface aufsetzen und nichts verraten!</p></main>`);
+    v.appendChild(voteMeme());
+    return v;
+  }
   const v = el(`<main class="p-vote">
-    <div class="ptimer"><div class="ptimer-fill" id="vtf"></div></div>
+    <p class="muted">Meme ${vt.idx + 1} von ${vt.total}</p>
+    <div class="vote-meme"></div>
     <h2>Wie lustig ist das?</h2>
-    <p class="muted">Meme ${vt.idx + 1} von ${vt.total} · schau auf den grossen Bildschirm</p>
     <div class="vote-btns">${vt.options.map((o) => `<button data-v="${o.emoji}"><span>${o.emoji}</span>${esc(o.label)}</button>`).join("")}</div>
   </main>`);
+  v.querySelector(".vote-meme").appendChild(voteMeme());
   v.querySelectorAll("[data-v]").forEach((b) =>
     (b.onclick = () => {
       send({ t: "vote", round: view.round.idx, author: view.vote.author, value: b.dataset.v });
       view.vote.voted = b.dataset.v;
       updVote();
+      hideNudge();
       navigator.vibrate?.(30);
     })
   );
   setTimeout(updVote, 0);
   return v;
+}
+
+// "Achtung, das Bier wird warm!"
+function showNudge(text) {
+  if (view?.phase !== "vote" || view.vote?.voted || view.vote?.mine) return;
+  if (document.querySelector(".nudge")) return; // schon offen
+  const n = el(`<div class="nudge" role="alert"><div class="nudge-box"><div class="nudge-emoji">🍺</div><p>${esc(text)}</p><button class="primary">Schnell bewerten!</button></div></div>`);
+  n.querySelector("button").onclick = hideNudge;
+  n.onclick = (e) => { if (e.target === n) hideNudge(); };
+  document.body.appendChild(n);
+  navigator.vibrate?.([80, 60, 80]);
+}
+function hideNudge() { document.querySelector(".nudge")?.remove(); }
+
+// ---- Geschichte zum Bild
+function sStory() {
+  const mine = view.story?.mine;
+  return el(`<main class="p-center">${garlandHTML()}<div class="big-emoji">📖</div><h2>${mine ? "Jetzt kommt deine Geschichte!" : "Die Geschichte zum Bild"}</h2><p class="muted">Schau auf den grossen Bildschirm.</p></main>`);
 }
 
 function updVote() {
@@ -361,10 +438,6 @@ setInterval(() => {
     const s = $("#pts");
     if (s) s.textContent = Math.ceil(left / 1000) + " s";
     if (left <= 0) updWrite();
-  }
-  if (view.phase === "vote" && view.vote) {
-    const f = $("#vtf");
-    if (f) f.style.width = (Math.max(0, voteLocalDeadline - Date.now()) / (CONFIG.voteSeconds * 1000)) * 100 + "%";
   }
 }, 200);
 

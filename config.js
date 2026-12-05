@@ -8,6 +8,11 @@ export const CONFIG = {
   title: "Make it Meme – Adi Edition",
   // Name des Geburtstagskinds (für Sprüche und Finale)
   hostName: "Adi",
+  // Alter (erscheint auf Startseite und Kuchen). Leer lassen ("") für Spiele ohne Geburtstag
+  age: "30",
+  // Festliche Startseite mit Girlanden (false = schlicht)
+  festive: true,
+  festiveTitle: "Happy Birthday",
 
   // Design: "elegant" (schwarz-weiss) oder "girlie" (rosa)
   theme: "elegant",
@@ -18,18 +23,19 @@ export const CONFIG = {
   // Grenzen
   maxPlayers: 16,
   maxUploadsPerPlayer: 5,
-  roundOptions: [5, 6, 7, 8, 9, 10],
+  roundOptions: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
   defaultRounds: 5,
   timeOptions: [30, 45, 60, 90, 120],
   defaultTime: 60,
-  // wie lange ein Meme beim Bewerten maximal angezeigt wird (Sekunden)
-  voteSeconds: 15,
+  // Bewerten hat kein Zeitlimit. Wer nach so vielen Sekunden noch nicht bewertet hat, bekommt eine Erinnerung
+  voteReminderSeconds: 30,
+  voteReminderText: "Achtung, das Bier wird warm!",
   // wie lange die Auflösung (wer war's, wie viele Punkte) stehen bleibt
   revealSeconds: 4,
 
   // Timer-Design: "cake" | "hourglass" | "bar"
   defaultTimer: "cake",
-  // Anzahl Kerzen auf dem Kuchen
+  // Anzahl Kerzen auf dem Kuchen (so viele gehen während einer Runde aus)
   candles: 30,
 
   // Bewertung: Emoji und Punkte
@@ -69,6 +75,9 @@ export const CONFIG = {
   avatarCustomization: false,
   // So sieht die Standard-Figur (Adi) aus
   defaultLook: { skin: 2, hair: "short", hairColor: 1 },
+
+  // Überschrift, wenn nach dem Bewerten die Geschichte zum Bild kommt
+  storyTitle: "So, jetzt erfahren wir noch etwas mehr über die Hintergründe des Bildes",
 
   // Texte im Finale
   finaleTitle: "Offizielle Meme-Sieger",

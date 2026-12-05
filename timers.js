@@ -19,21 +19,22 @@ export function createTimer(type, el, opts = {}) {
 }
 
 // ---------------------------------------------------------------- Kuchen
-function cake(el, { candles = 30 } = {}) {
+function cake(el, { candles = 30, label = "" } = {}) {
   const n = Math.max(1, Math.min(60, candles));
-  const rows = n > 16 ? 2 : 1;
-  const perRow = Math.ceil(n / rows);
-  const W = 400, left = 46, right = 354;
+  // Jede Kerze bekommt ihre eigene Spalte (nichts verdeckt sich),
+  // im Zickzack auf drei Ebenen, die der Kuchenoberfläche folgen.
+  const W = 400;
   const pos = [];
-  for (let r = 0; r < rows; r++) {
-    const count = r === rows - 1 ? n - perRow * (rows - 1) : perRow;
-    const step = (right - left) / (count + (rows > 1 ? 0.5 : 0));
-    for (let i = 0; i < count; i++) {
-      const x = left + step * (i + 0.5 + (r % 2 ? 0.5 : 0));
-      const y = rows === 1 ? 146 : 136 + r * 22;
-      pos.push([x, y]);
-    }
+  const x0 = 58, x1 = 342;
+  for (let i = 0; i < n; i++) {
+    const x = n === 1 ? 200 : x0 + ((x1 - x0) * i) / (n - 1);
+    const dx = x - 200;
+    const h = 30 * Math.sqrt(Math.max(0, 1 - (dx / 170) ** 2)); // halbe Tiefe der Oberfläche an dieser Stelle
+    const lvl = n < 12 ? 0 : (i % 3) - 1;                       // -1 hinten, 0 Mitte, 1 vorne
+    pos.push([x, 152 + lvl * h * 0.62]);
   }
+  // hintere Kerzen zuerst zeichnen
+  const drawOrder = pos.map((_, i) => i).sort((a, b) => pos[a][1] - pos[b][1]);
   // Reihenfolge, in der die Kerzen ausgehen (fest gemischt)
   const order = pos.map((_, i) => i);
   let seed = 7;
@@ -46,9 +47,10 @@ function cake(el, { candles = 30 } = {}) {
   order.forEach((idx, k) => (rank[idx] = k));
 
   let candlesSvg = "";
-  pos.forEach(([x, y], i) => {
-    candlesSvg += `<g class="candle" data-i="${i}" transform="translate(${x.toFixed(1)} ${y})">
-      <rect class="ck-candle" x="-3.5" y="-40" width="7" height="42" rx="1"/>
+  drawOrder.forEach((i) => {
+    const [x, y] = pos[i];
+    candlesSvg += `<g class="candle" data-i="${i}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">
+      <rect class="ck-candle" x="-3" y="-40" width="6" height="42" rx="1"/>
       <line class="ck-wick" x1="0" y1="-40" x2="0" y2="-46"/>
       <g class="flame" style="animation-delay:-${(i * 0.137) % 1}s"><path class="ck-flame" d="M0 -62 C7 -54 6 -46 0 -44 C-6 -46 -7 -54 0 -62 Z"/><path class="ck-flame-in" d="M0 -55 C3 -51 3 -47 0 -46 C-3 -47 -3 -51 0 -55 Z"/></g>
       <g class="smoke"><circle cx="0" cy="-52" r="4"/><circle cx="3" cy="-60" r="3"/><circle cx="-2" cy="-68" r="2.5"/></g>
@@ -66,7 +68,8 @@ function cake(el, { candles = 30 } = {}) {
     <text class="ck-secs" x="200" y="236" text-anchor="middle" font-size="44"></text>
     ${candlesSvg}
   </svg>`;
-  const nodes = [...el.querySelectorAll(".candle")];
+  const nodes = [];
+  el.querySelectorAll(".candle").forEach((node) => (nodes[+node.dataset.i] = node));
   const secsEl = el.querySelector(".ck-secs");
   const state = new Array(n).fill(true);
 
@@ -90,7 +93,7 @@ function cake(el, { candles = 30 } = {}) {
     },
     lightAll() {
       apply(0);
-      secsEl.textContent = "";
+      secsEl.textContent = label;
       return new Promise((res) => {
         let k = 0;
         const t = setInterval(() => {
