@@ -3,13 +3,14 @@
 //  Hier liegt der ganze Spielzustand. Die Handys bekommen
 //  nur ihre persönliche "Ansicht" geschickt.
 // ============================================================
-import { CONFIG, fill } from "./config.js?v=202612052106";
-import { createHost, makeCode, randomId, isLocal, keepAwake, OFFLINE_MS } from "./net.js?v=202612052106";
-import { avatarSVG } from "./avatar.js?v=202612052106";
-import { createTimer, TIMER_TYPES } from "./timers.js?v=202612052106";
-import { renderMeme, compressImage, slotsOf, cleanLayout, PLAIN } from "./meme.js?v=202612052106";
-import { $, $$, esc, el, shuffle, confetti } from "./util.js?v=202612052106";
-import { bannerHTML, garlandStrip, FESTIVE_COLORS, howtoHTML } from "./festive.js?v=202612052106";
+import { CONFIG, fill } from "./config.js?v=202612052112";
+import { createHost, makeCode, randomId, isLocal, keepAwake, OFFLINE_MS } from "./net.js?v=202612052112";
+import { avatarSVG } from "./avatar.js?v=202612052112";
+import { createTimer, TIMER_TYPES } from "./timers.js?v=202612052112";
+import { renderMeme, compressImage, slotsOf, cleanLayout, PLAIN } from "./meme.js?v=202612052112";
+import { $, $$, esc, el, shuffle, confetti } from "./util.js?v=202612052112";
+import { qrSvg } from "./qr.js?v=202612052112";
+import { bannerHTML, garlandStrip, FESTIVE_COLORS, howtoHTML } from "./festive.js?v=202612052112";
 
 // ---------------------------------------------------------------- Zustand
 document.documentElement.classList.add("theme-" + (CONFIG.theme || "elegant"));
@@ -536,18 +537,20 @@ function viewLobby() {
     <section class="card join">
       <h2>Mitspielen</h2>
       <div class="wifi-text hidden" id="wifitext"></div>
+      <div class="qr-tabs hidden" id="qrtabs"><button type="button" data-s="0"><span class="qs-n">1</span>WLAN</button><button type="button" data-s="1"><span class="qs-n">2</span>Spiel</button></div>
       <div class="qr-steps" id="qrsteps">
         <div class="qr-step wifi-step hidden" id="wifistep">
           <div class="qs-head"><span class="qs-n">1</span>WLAN verbinden</div>
           <div id="qrwifi" class="qr"></div>
           <div class="qs-sub" id="wifiname"></div>
         </div>
-        <div class="qr-step">
+        <div class="qr-step game-step">
           <div class="qs-head"><span class="qs-n" id="gamenum">2</span>Spiel beitreten</div>
           <div id="qr" class="qr"></div>
           <div class="qs-sub">Code <b>${esc(code)}</b></div>
         </div>
       </div>
+      <div class="qr-progress hidden" id="qrprog"><i></i></div>
       <p class="muted" id="qrhint">Handy-Kamera auf den Code halten</p>
       <button class="ghost tiny" id="wifiset">📶 WLAN-QR-Code</button>
     </section>
@@ -611,14 +614,6 @@ function renderHowto() {
   if (box) box.innerHTML = howtoHTML({ rounds: plannedRounds(), time: S.settings.time, source: S.settings.source, wifi: !!getWifi() });
 }
 
-function qrSvg(text) {
-  // eslint-disable-next-line no-undef
-  const qr = qrcode(0, "M");
-  qr.addData(text);
-  qr.make();
-  return qr.createSvgTag({ cellSize: 8, margin: 2, scalable: true });
-}
-
 // ---- WLAN-QR-Code (Name und Passwort bleiben nur in diesem Browser gespeichert)
 function getWifi() {
   let w = null;
@@ -641,7 +636,11 @@ function drawQR() {
   const asQr = !!(w && CONFIG.wifiQr);
   const step = $("#wifistep");
   step.classList.toggle("hidden", !asQr);
-  $("#qrsteps").classList.toggle("two", asQr);
+  $("#qrsteps").classList.toggle("alt", asQr);
+  $("#qrtabs").classList.toggle("hidden", !asQr);
+  $("#qrprog").classList.toggle("hidden", !asQr);
+  $$("#qrtabs button").forEach((b) => (b.onclick = () => showQrStep(+b.dataset.s, true)));
+  if (asQr) showQrStep(qrStep, true); else clearInterval(qrTimer);
   $("#gamenum").textContent = w ? "2" : "";
   $("#gamenum").classList.toggle("hidden", !w);
   const wt = $("#wifitext");
@@ -652,10 +651,26 @@ function drawQR() {
     $("#wifiname").innerHTML = `<b>${esc(w.ssid)}</b>${w.password ? `<br>Passwort <b>${esc(w.password)}</b>` : ""}`;
   }
   $("#qrhint").innerHTML = asQr
-    ? `<b>Zuerst ①</b> scannen und „Verbinden" tippen.<br>Danach passiert nichts weiter, dann <b>② scannen</b>.`
+    ? `Der Code wechselt alle ${CONFIG.qrSwitchSeconds} Sekunden.<br><b>① WLAN</b> scannen und „Verbinden" tippen, dann warten und <b>② Spiel</b> scannen.`
     : "Handy-Kamera auf den Code halten";
   $("#wifiset").textContent = w ? "📶 WLAN ändern" : "📶 WLAN hinzufügen";
   $("#wifiset").onclick = openWifi;
+}
+
+// Abwechselnd WLAN- und Spiel-Code zeigen, damit die Kamera nie beide gleichzeitig sieht
+let qrStep = 0, qrTimer = null;
+function showQrStep(n, restart = false) {
+  qrStep = n;
+  const steps = [$("#wifistep"), $(".game-step")];
+  if (!steps[0] || !steps[1]) { clearInterval(qrTimer); return; }
+  steps.forEach((el, i) => el.classList.toggle("active", i === n));
+  $$("#qrtabs button").forEach((b, i) => b.classList.toggle("on", i === n));
+  const bar = $("#qrprog i");
+  if (bar) { bar.style.animation = "none"; void bar.offsetWidth; bar.style.animation = `qrprog ${CONFIG.qrSwitchSeconds}s linear`; }
+  if (restart) {
+    clearInterval(qrTimer);
+    qrTimer = setInterval(() => { if (!$("#qrsteps")) return clearInterval(qrTimer); showQrStep(1 - qrStep); }, CONFIG.qrSwitchSeconds * 1000);
+  }
 }
 
 function openWifi() {

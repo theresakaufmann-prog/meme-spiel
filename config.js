@@ -20,6 +20,8 @@ export const CONFIG = {
   wifi: { ssid: "Theresas iPhone", password: "Dankethesi" },
   // true = eigener WLAN-QR-Code neben dem Spiel-Code, false = WLAN-Name und Passwort als Text über dem einen QR-Code
   wifiQr: true,
+  // WLAN- und Spiel-Code wechseln sich an derselben Stelle ab (Sekunden)
+  qrSwitchSeconds: 8,
 
   // TURN-Server: nötig, damit Handys auch aus fremdem WLAN oder über mobile Daten
   // mitspielen können. Ohne TURN klappt es meist nur im selben Netz wie der Laptop.

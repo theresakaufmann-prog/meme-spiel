@@ -2,7 +2,7 @@
 //  FESTLICHES: Girlanden und "Happy Birthday"-Banner
 //  Ein-/Ausschalten über CONFIG.festive, Texte über festiveTitle, hostName, age
 // ============================================================
-import { CONFIG } from "./config.js?v=202612052106";
+import { CONFIG } from "./config.js?v=202612052112";
 
 // Farben im Stil "Light Spring": Koralle, Butter, Mint, Aqua, Flieder, Pfirsich, Rosé, Hellblau
 export const FESTIVE_COLORS = ["#F2998A", "#F6DC8C", "#A9DDB8", "#93D3D1", "#C6B4E6", "#F6B994", "#F4A6B8", "#A9BEF0"];
@@ -72,7 +72,7 @@ export function howtoSteps({ rounds, time, source, wifi = false }) {
     return [
       { icon: "👯", title: "Gruppe bilden", text: `Bildet Gruppen danach, woher ihr ${n} kennt: Familie, Fussball, Studium, Arbeit …` },
       { icon: "📱", title: "Einer scannt", text: wifi
-        ? `Eine Person pro Gruppe scannt zuerst den WLAN-Code, dann den Spiel-Code, gibt euren Gruppennamen ein und wählt, woher ihr ${n} kennt.`
+        ? `Eine Person pro Gruppe scannt zuerst den WLAN-Code, wartet auf den Spiel-Code und scannt ihn, gibt euren Gruppennamen ein und wählt, woher ihr ${n} kennt.`
         : `Eine Person pro Gruppe scannt den QR-Code, gibt euren Gruppennamen ein und wählt, woher ihr ${n} kennt.` },
       source === "players"
         ? { icon: "📸", title: "Fotos hochladen", text: `Ladet 1 bis ${CONFIG.maxUploadsPerPlayer} besonders lustige Fotos aus der Vergangenheit mit ${n} hoch.` }

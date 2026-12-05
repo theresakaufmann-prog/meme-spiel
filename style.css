@@ -563,3 +563,18 @@ a.btn { text-decoration: none; }
 
 #qrhint { font-size: 1.02em; line-height: 1.45; }
 #qrhint b { color: var(--text); }
+
+/* ---------------- WLAN- und Spiel-Code im Wechsel ---------------- */
+.qr-steps.alt .qr-step { display: none; }
+.qr-steps.alt .qr-step.active { display: flex; animation: fadein 0.4s; }
+.qr-steps.alt .qr { width: min(100%, 290px); max-width: none; }
+.qr-steps.alt .qs-head { font-size: 1.5em; margin: 0.1em 0 0.3em; font-family: var(--font-display); }
+.qr-steps.alt .qs-n { width: 34px; height: 34px; font-size: 0.7em; font-family: var(--font); }
+.qr-steps.alt .qs-sub { font-size: 1em; }
+.qr-tabs { display: flex; justify-content: center; gap: 0.5em; margin-bottom: 0.6em; }
+.qr-tabs button { padding: 0.5em 1em; font-size: 0.7rem; border-color: var(--line); gap: 0.5em; }
+.qr-tabs button.on { background: var(--ink); color: var(--ink-text); border-color: var(--ink); }
+.qr-tabs .qs-n { width: 20px; height: 20px; font-size: 0.9em; color: #141414; }
+.qr-progress { height: 3px; background: var(--line); margin: 0.6em auto 0; max-width: 290px; overflow: hidden; }
+.qr-progress i { display: block; height: 100%; width: 100%; background: #93D3D1; transform-origin: left; }
+@keyframes qrprog { from { transform: scaleX(0); } to { transform: scaleX(1); } }
