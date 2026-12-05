@@ -4,7 +4,8 @@
 // ============================================================
 import { CONFIG } from "./config.js";
 
-export const FESTIVE_COLORS = ["#FF6FA8", "#FFD23F", "#3DDC97", "#4CC9F0", "#B388EB", "#FF9F43"];
+// Farben im Stil "Light Spring": Koralle, Butter, Mint, Aqua, Flieder, Pfirsich, Rosé, Hellblau
+export const FESTIVE_COLORS = ["#F2998A", "#F6DC8C", "#A9DDB8", "#93D3D1", "#C6B4E6", "#F6B994", "#F4A6B8", "#A9BEF0"];
 const COLORS = FESTIVE_COLORS;
 
 function esc(s) {
@@ -18,7 +19,7 @@ export function garlandSVG(flagsPerSwag = 9, { swags = 2, sag = 46, height = 110
   let k = 0;
   for (let sw = 0; sw < swags; sw++) {
     const x0 = sw * SW, x1 = x0 + SW;
-    s += `<path d="M${x0} 8 Q${x0 + SW / 2} ${8 + sag * 2} ${x1} 8" fill="none" stroke="#141414" stroke-width="2"/>`;
+    s += `<path d="M${x0} 8 Q${x0 + SW / 2} ${8 + sag * 2} ${x1} 8" fill="none" stroke="#8A8178" stroke-width="1.6"/>`;
     for (let i = 0; i < flagsPerSwag; i++) {
       const t = (i + 0.5) / flagsPerSwag;
       // Punkt und Steigung auf der Kurve
@@ -28,7 +29,7 @@ export function garlandSVG(flagsPerSwag = 9, { swags = 2, sag = 46, height = 110
       const ang = (Math.atan2(dy, SW) * 180) / Math.PI;
       const c = COLORS[k++ % COLORS.length];
       s += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(1)})">
-        <path class="flag" style="animation-delay:-${((k * 0.37) % 3).toFixed(2)}s" d="M-24 0 L24 0 L0 46 Z" fill="${c}" stroke="#141414" stroke-width="1.5" stroke-linejoin="round"/></g>`;
+        <path class="flag" style="animation-delay:-${((k * 0.37) % 3).toFixed(2)}s" d="M-24 0 L24 0 L0 46 Z" fill="${c}" stroke="#5E5750" stroke-width="1.1" stroke-linejoin="round"/></g>`;
     }
   }
   return `<svg class="garland" viewBox="0 0 ${W} ${height}" preserveAspectRatio="xMidYMin meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${s}</svg>`;
@@ -43,7 +44,7 @@ export function bannerHTML({ compact = false, garland = true } = {}) {
     <div class="festive-title">
       <span class="fh">${esc(CONFIG.festiveTitle)}</span>
       <span class="fname">${esc(CONFIG.hostName)}</span>
-      ${age ? `<span class="age" aria-label="${esc(age)}">${[...age].map((d, i) => `<b style="--c:${COLORS[(i * 2) % COLORS.length]};--d:${i * 0.15}s">${esc(d)}</b>`).join("")}</span>` : ""}
+      ${age ? `<span class="age" aria-label="${esc(age)}">${[...age].map((d, i) => `<b style="--c:${COLORS[(i * 3) % COLORS.length]};--d:${i * 0.15}s">${esc(d)}</b>`).join("")}</span>` : ""}
     </div>
   </div>`;
 }

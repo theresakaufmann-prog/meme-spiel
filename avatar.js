@@ -59,53 +59,53 @@ const TORSO = "M22 142 L22 108 Q22 84 46 81 L74 81 Q98 84 98 108 L98 142 Z";
 // Jedes Outfit: body (über dem Torso), head (Accessoires auf dem Kopf), face (z.B. Brille)
 const OUTFITS = {
   familie: {
-    color: "#E63946",
+    color: "#F2998A",
     body: () => `<path d="M60 124 C48 114 44 106 50 101 C54 98 58 100 60 104 C62 100 66 98 70 101 C76 106 72 114 60 124 Z" fill="#fff"/>
-      <path d="M46 81 Q60 92 74 81" fill="none" stroke="#B52532" stroke-width="3"/>`,
+      <path d="M46 81 Q60 92 74 81" fill="none" stroke="#D9707F" stroke-width="3"/>`,
   },
   fussball: {
-    color: "#1D4ED8",
+    color: "#8FA9E8",
     body: (id) => `<clipPath id="t${id}"><path d="${TORSO}"/></clipPath>
       <g clip-path="url(#t${id})" fill="#fff" opacity="0.9"><rect x="38" y="80" width="8" height="70"/><rect x="74" y="80" width="8" height="70"/></g>
-      <text x="60" y="124" text-anchor="middle" font-family="Arial Black, Arial" font-weight="900" font-size="22" fill="#FACC15" stroke="#1E3A8A" stroke-width="1">30</text>
-      <path d="M48 81 L60 92 L72 81" fill="none" stroke="#FACC15" stroke-width="3"/>`,
+      <text x="60" y="124" text-anchor="middle" font-family="Arial Black, Arial" font-weight="900" font-size="22" fill="#FDF3E1" stroke="#4A443E" stroke-width="1">30</text>
+      <path d="M48 81 L60 92 L72 81" fill="none" stroke="#FDF3E1" stroke-width="3"/>`,
   },
   studium: {
-    color: "#6B7280",
-    body: () => `<path d="M40 82 Q60 104 80 82" fill="#4B5563"/>
+    color: "#A7AFB8",
+    body: () => `<path d="M40 82 Q60 104 80 82" fill="#8E97A1"/>
       <line x1="54" y1="96" x2="53" y2="114" stroke="#fff" stroke-width="2"/><line x1="66" y1="96" x2="67" y2="114" stroke="#fff" stroke-width="2"/>
-      <rect x="64" y="118" width="24" height="18" rx="2" fill="#DC2626" transform="rotate(-8 76 127)"/><rect x="66" y="120" width="2" height="15" fill="#fff" transform="rotate(-8 76 127)"/>`,
+      <rect x="64" y="118" width="24" height="18" rx="2" fill="#F2998A" transform="rotate(-8 76 127)"/><rect x="66" y="120" width="2" height="15" fill="#fff" transform="rotate(-8 76 127)"/>`,
     face: () => `<g fill="none" stroke="#111" stroke-width="2.2"><circle cx="49" cy="49" r="7"/><circle cx="71" cy="49" r="7"/><line x1="56" y1="49" x2="64" y2="49"/></g>`,
-    head: () => `<polygon points="60,6 92,18 60,30 28,18" fill="#111"/><rect x="46" y="20" width="28" height="10" fill="#111"/><line x1="88" y1="18" x2="90" y2="34" stroke="#FACC15" stroke-width="2"/><circle cx="90" cy="35" r="2.5" fill="#FACC15"/>`,
+    head: () => `<polygon points="60,6 92,18 60,30 28,18" fill="#111"/><rect x="46" y="20" width="28" height="10" fill="#111"/><line x1="88" y1="18" x2="90" y2="34" stroke="#F6DC8C" stroke-width="2"/><circle cx="90" cy="35" r="2.5" fill="#F6DC8C"/>`,
   },
   arbeit: {
     color: "#F8FAFC",
     body: () => `<path d="M48 81 L60 96 L72 81 L74 81 L66 100 L60 96 L54 100 L46 81 Z" fill="#E2E8F0" stroke="#CBD5E1"/>
-      <path d="M57 96 L63 96 L65 128 L60 134 L55 128 Z" fill="#1E3A8A"/>
+      <path d="M57 96 L63 96 L65 128 L60 134 L55 128 Z" fill="#8FA9E8"/>
       <path d="${TORSO}" fill="none" stroke="#CBD5E1" stroke-width="1.5"/>`,
   },
   party: {
-    color: "#F97316",
-    body: () => `<g fill="#FDE047"><circle cx="38" cy="104" r="5"/><circle cx="80" cy="98" r="5"/><circle cx="52" cy="128" r="5"/><circle cx="84" cy="128" r="4"/><circle cx="66" cy="112" r="4"/></g>
-      <g fill="#16A34A"><ellipse cx="44" cy="114" rx="5" ry="2.5" transform="rotate(30 44 114)"/><ellipse cx="74" cy="122" rx="5" ry="2.5" transform="rotate(-30 74 122)"/></g>
-      <path d="M48 81 L60 94 L72 81" fill="none" stroke="#C2410C" stroke-width="3"/>`,
-    head: () => `<polygon points="60,-2 74,24 46,24" fill="#A855F7"/><g fill="#FDE047"><circle cx="60" cy="10" r="2.5"/><circle cx="55" cy="19" r="2.5"/><circle cx="66" cy="18" r="2.5"/></g><circle cx="60" cy="-3" r="4.5" fill="#F472B6"/>`,
+    color: "#F6B994",
+    body: () => `<g fill="#FDF3E1"><circle cx="38" cy="104" r="5"/><circle cx="80" cy="98" r="5"/><circle cx="52" cy="128" r="5"/><circle cx="84" cy="128" r="4"/><circle cx="66" cy="112" r="4"/></g>
+      <g fill="#8CCBA0"><ellipse cx="44" cy="114" rx="5" ry="2.5" transform="rotate(30 44 114)"/><ellipse cx="74" cy="122" rx="5" ry="2.5" transform="rotate(-30 74 122)"/></g>
+      <path d="M48 81 L60 94 L72 81" fill="none" stroke="#E0956B" stroke-width="3"/>`,
+    head: () => `<polygon points="60,-2 74,24 46,24" fill="#C6B4E6"/><g fill="#FDF3E1"><circle cx="60" cy="10" r="2.5"/><circle cx="55" cy="19" r="2.5"/><circle cx="66" cy="18" r="2.5"/></g><circle cx="60" cy="-3" r="4.5" fill="#F4A6B8"/>`,
   },
   nachbar: {
-    color: "#15803D",
+    color: "#A9DDB8",
     body: (id) => `<clipPath id="t${id}"><path d="${TORSO}"/></clipPath>
-      <g clip-path="url(#t${id})" stroke="#0B4A23" stroke-width="3" opacity="0.6"><line x1="0" y1="100" x2="120" y2="100"/><line x1="0" y1="120" x2="120" y2="120"/><line x1="40" y1="80" x2="40" y2="150"/><line x1="80" y1="80" x2="80" y2="150"/></g>
-      <path d="M48 81 L60 92 L72 81" fill="none" stroke="#0B4A23" stroke-width="3"/>`,
+      <g clip-path="url(#t${id})" stroke="#6FAF86" stroke-width="3" opacity="0.6"><line x1="0" y1="100" x2="120" y2="100"/><line x1="0" y1="120" x2="120" y2="120"/><line x1="40" y1="80" x2="40" y2="150"/><line x1="80" y1="80" x2="80" y2="150"/></g>
+      <path d="M48 81 L60 92 L72 81" fill="none" stroke="#6FAF86" stroke-width="3"/>`,
   },
   kindheit: {
-    color: "#FACC15",
-    body: () => `<path d="M34 142 L34 112 L86 112 L86 142 Z" fill="#3B82F6"/><rect x="38" y="84" width="7" height="30" fill="#3B82F6"/><rect x="75" y="84" width="7" height="30" fill="#3B82F6"/>
-      <circle cx="41" cy="112" r="3" fill="#FDE047"/><circle cx="79" cy="112" r="3" fill="#FDE047"/>
-      <g transform="translate(60 128)"><circle cx="-5" cy="-7" r="3" fill="#92400E"/><circle cx="5" cy="-7" r="3" fill="#92400E"/><circle r="7" fill="#B45309"/></g>`,
+    color: "#F6DC8C",
+    body: () => `<path d="M34 142 L34 112 L86 112 L86 142 Z" fill="#A9BEF0"/><rect x="38" y="84" width="7" height="30" fill="#A9BEF0"/><rect x="75" y="84" width="7" height="30" fill="#A9BEF0"/>
+      <circle cx="41" cy="112" r="3" fill="#FDF3E1"/><circle cx="79" cy="112" r="3" fill="#FDF3E1"/>
+      <g transform="translate(60 128)"><circle cx="-5" cy="-7" r="3" fill="#C9A27E"/><circle cx="5" cy="-7" r="3" fill="#C9A27E"/><circle r="7" fill="#D9B48F"/></g>`,
   },
   sonst: {
-    color: "#7C3AED",
-    body: () => `<polygon points="60,98 64,108 75,108 66,115 69,126 60,119 51,126 54,115 45,108 56,108" fill="#FDE047"/>`,
+    color: "#C6B4E6",
+    body: () => `<polygon points="60,98 64,108 75,108 66,115 69,126 60,119 51,126 54,115 45,108 56,108" fill="#FDF3E1"/>`,
   },
 };
 
