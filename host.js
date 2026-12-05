@@ -3,13 +3,13 @@
 //  Hier liegt der ganze Spielzustand. Die Handys bekommen
 //  nur ihre persönliche "Ansicht" geschickt.
 // ============================================================
-import { CONFIG, fill } from "./config.js?v=202612051855";
-import { createHost, makeCode, randomId, isLocal, keepAwake, OFFLINE_MS } from "./net.js?v=202612051855";
-import { avatarSVG } from "./avatar.js?v=202612051855";
-import { createTimer, TIMER_TYPES } from "./timers.js?v=202612051855";
-import { renderMeme, compressImage, slotsOf, cleanLayout, PLAIN } from "./meme.js?v=202612051855";
-import { $, $$, esc, el, shuffle, confetti } from "./util.js?v=202612051855";
-import { bannerHTML, garlandStrip, FESTIVE_COLORS, howtoHTML } from "./festive.js?v=202612051855";
+import { CONFIG, fill } from "./config.js?v=202612052102";
+import { createHost, makeCode, randomId, isLocal, keepAwake, OFFLINE_MS } from "./net.js?v=202612052102";
+import { avatarSVG } from "./avatar.js?v=202612052102";
+import { createTimer, TIMER_TYPES } from "./timers.js?v=202612052102";
+import { renderMeme, compressImage, slotsOf, cleanLayout, PLAIN } from "./meme.js?v=202612052102";
+import { $, $$, esc, el, shuffle, confetti } from "./util.js?v=202612052102";
+import { bannerHTML, garlandStrip, FESTIVE_COLORS, howtoHTML } from "./festive.js?v=202612052102";
 
 // ---------------------------------------------------------------- Zustand
 document.documentElement.classList.add("theme-" + (CONFIG.theme || "elegant"));
@@ -649,7 +649,7 @@ function drawQR() {
   if (w && !asQr) wt.innerHTML = `<span class="qs-n">1</span><div>Zuerst ins WLAN <b>${esc(w.ssid)}</b>${w.password ? `<br>Passwort <b>${esc(w.password)}</b>` : ""}</div>`;
   if (asQr) {
     try { $("#qrwifi").innerHTML = qrSvg(wifiQrText(w)); } catch { $("#qrwifi").innerHTML = `<div class="qr-fallback">WLAN<br><b>${esc(w.ssid)}</b></div>`; }
-    $("#wifiname").innerHTML = `<b>${esc(w.ssid)}</b>`;
+    $("#wifiname").innerHTML = `<b>${esc(w.ssid)}</b>${w.password ? `<br>Passwort <b>${esc(w.password)}</b>` : ""}`;
   }
   $("#wifiset").textContent = w ? "📶 WLAN ändern" : "📶 WLAN hinzufügen";
   $("#wifiset").onclick = openWifi;

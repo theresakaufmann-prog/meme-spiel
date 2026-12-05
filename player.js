@@ -1,12 +1,12 @@
 // ============================================================
 //  HANDY der Teilnehmenden
 // ============================================================
-import { CONFIG, fill } from "./config.js?v=202612051855";
-import { createClient, randomId, keepAwake } from "./net.js?v=202612051855";
-import { avatarSVG, SKIN_TONES, HAIR_COLORS, HAIR_STYLES } from "./avatar.js?v=202612051855";
-import { renderMeme, memeComposer, compressImage, slotsOf, DEFAULT_LAYOUT } from "./meme.js?v=202612051855";
-import { $, $$, esc, el, pick, confetti } from "./util.js?v=202612051855";
-import { garlandHTML, howtoHTML } from "./festive.js?v=202612051855";
+import { CONFIG, fill } from "./config.js?v=202612052102";
+import { createClient, randomId, keepAwake } from "./net.js?v=202612052102";
+import { avatarSVG, SKIN_TONES, HAIR_COLORS, HAIR_STYLES } from "./avatar.js?v=202612052102";
+import { renderMeme, memeComposer, compressImage, slotsOf, DEFAULT_LAYOUT } from "./meme.js?v=202612052102";
+import { $, $$, esc, el, pick, confetti } from "./util.js?v=202612052102";
+import { garlandHTML, howtoHTML } from "./festive.js?v=202612052102";
 
 document.documentElement.classList.add("theme-" + (CONFIG.theme || "elegant"));
 const params = new URLSearchParams(location.search);
