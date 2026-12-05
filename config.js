@@ -18,6 +18,8 @@ export const CONFIG = {
   // Achtung: Diese Datei ist öffentlich auf GitHub sichtbar.
   // Ist ssid leer, gibt es keinen WLAN-Code (dann nur ein QR-Code). In der Lobby kann man ihn trotzdem einrichten.
   wifi: { ssid: "Theresas iPhone", password: "Dankethesi" },
+  // true = eigener WLAN-QR-Code neben dem Spiel-Code, false = WLAN-Name und Passwort als Text über dem einen QR-Code
+  wifiQr: false,
 
   // TURN-Server: nötig, damit Handys auch aus fremdem WLAN oder über mobile Daten
   // mitspielen können. Ohne TURN klappt es meist nur im selben Netz wie der Laptop.

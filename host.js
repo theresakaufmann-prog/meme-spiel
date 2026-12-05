@@ -3,13 +3,13 @@
 //  Hier liegt der ganze Spielzustand. Die Handys bekommen
 //  nur ihre persönliche "Ansicht" geschickt.
 // ============================================================
-import { CONFIG, fill } from "./config.js?v=202612051852";
-import { createHost, makeCode, randomId, isLocal, keepAwake, OFFLINE_MS } from "./net.js?v=202612051852";
-import { avatarSVG } from "./avatar.js?v=202612051852";
-import { createTimer, TIMER_TYPES } from "./timers.js?v=202612051852";
-import { renderMeme, compressImage, slotsOf, cleanLayout, PLAIN } from "./meme.js?v=202612051852";
-import { $, $$, esc, el, shuffle, confetti } from "./util.js?v=202612051852";
-import { bannerHTML, garlandStrip, FESTIVE_COLORS, howtoHTML } from "./festive.js?v=202612051852";
+import { CONFIG, fill } from "./config.js?v=202612051855";
+import { createHost, makeCode, randomId, isLocal, keepAwake, OFFLINE_MS } from "./net.js?v=202612051855";
+import { avatarSVG } from "./avatar.js?v=202612051855";
+import { createTimer, TIMER_TYPES } from "./timers.js?v=202612051855";
+import { renderMeme, compressImage, slotsOf, cleanLayout, PLAIN } from "./meme.js?v=202612051855";
+import { $, $$, esc, el, shuffle, confetti } from "./util.js?v=202612051855";
+import { bannerHTML, garlandStrip, FESTIVE_COLORS, howtoHTML } from "./festive.js?v=202612051855";
 
 // ---------------------------------------------------------------- Zustand
 document.documentElement.classList.add("theme-" + (CONFIG.theme || "elegant"));
@@ -535,6 +535,7 @@ function viewLobby() {
     ${CONFIG.festive ? `<div class="lobby-banner">${bannerHTML()}</div>` : ""}
     <section class="card join">
       <h2>Mitspielen</h2>
+      <div class="wifi-text hidden" id="wifitext"></div>
       <div class="qr-steps" id="qrsteps">
         <div class="qr-step wifi-step hidden" id="wifistep">
           <div class="qs-head"><span class="qs-n">1</span>WLAN verbinden</div>
@@ -637,16 +638,20 @@ function drawQR() {
   try { box.innerHTML = qrSvg(joinUrl()); }
   catch { box.innerHTML = `<div class="qr-fallback">Code<br><b>${esc(code)}</b></div>`; }
   const w = getWifi();
+  const asQr = !!(w && CONFIG.wifiQr);
   const step = $("#wifistep");
-  step.classList.toggle("hidden", !w);
-  $("#qrsteps").classList.toggle("two", !!w);
+  step.classList.toggle("hidden", !asQr);
+  $("#qrsteps").classList.toggle("two", asQr);
   $("#gamenum").textContent = w ? "2" : "";
   $("#gamenum").classList.toggle("hidden", !w);
-  if (w) {
+  const wt = $("#wifitext");
+  wt.classList.toggle("hidden", !(w && !asQr));
+  if (w && !asQr) wt.innerHTML = `<span class="qs-n">1</span><div>Zuerst ins WLAN <b>${esc(w.ssid)}</b>${w.password ? `<br>Passwort <b>${esc(w.password)}</b>` : ""}</div>`;
+  if (asQr) {
     try { $("#qrwifi").innerHTML = qrSvg(wifiQrText(w)); } catch { $("#qrwifi").innerHTML = `<div class="qr-fallback">WLAN<br><b>${esc(w.ssid)}</b></div>`; }
     $("#wifiname").innerHTML = `<b>${esc(w.ssid)}</b>`;
   }
-  $("#wifiset").textContent = w ? "📶 WLAN ändern" : "📶 WLAN-QR-Code hinzufügen";
+  $("#wifiset").textContent = w ? "📶 WLAN ändern" : "📶 WLAN hinzufügen";
   $("#wifiset").onclick = openWifi;
 }
 

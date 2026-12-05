@@ -556,3 +556,7 @@ a.btn { text-decoration: none; }
 .tiny { font-size: 0.66rem; padding: 0.6em 1em; }
 .join .url { display: none; }
 .qr-steps.two .qr-fallback { font-size: 0.8em; } .qr-steps.two .qr-fallback b { font-size: 1.3em; word-break: break-word; }
+
+.wifi-text { display: flex; align-items: center; gap: 0.7em; justify-content: center; background: #FDF3E1; border: 1px dashed #4A443E; border-radius: var(--radius); padding: 0.8em 1em; margin: 0.2em 0 0.9em; font-size: 1.15em; line-height: 1.35; text-align: left; }
+.wifi-text .qs-n { background: #93D3D1; flex: none; }
+.wifi-text b { letter-spacing: 0.02em; }
