@@ -2,7 +2,7 @@
 //  FESTLICHES: Girlanden und "Happy Birthday"-Banner
 //  Ein-/Ausschalten über CONFIG.festive, Texte über festiveTitle, hostName, age
 // ============================================================
-import { CONFIG } from "./config.js?v=202612051823";
+import { CONFIG } from "./config.js?v=202612051846";
 
 // Farben im Stil "Light Spring": Koralle, Butter, Mint, Aqua, Flieder, Pfirsich, Rosé, Hellblau
 export const FESTIVE_COLORS = ["#F2998A", "#F6DC8C", "#A9DDB8", "#93D3D1", "#C6B4E6", "#F6B994", "#F4A6B8", "#A9BEF0"];
@@ -60,7 +60,7 @@ export function garlandStrip() {
 }
 
 // Kurzanleitung "So geht's". settings = { rounds, time, source }
-export function howtoSteps({ rounds, time, source }) {
+export function howtoSteps({ rounds, time, source, wifi = false }) {
   const n = esc(CONFIG.hostName);
   const points = CONFIG.votes.map((v) => `${v.emoji} ${v.points}`).join(" · ");
   const hostFotos = source === "any"
@@ -71,7 +71,9 @@ export function howtoSteps({ rounds, time, source }) {
   if (CONFIG.groups) {
     return [
       { icon: "👯", title: "Gruppe bilden", text: `Bildet Gruppen danach, woher ihr ${n} kennt: Familie, Fussball, Studium, Arbeit …` },
-      { icon: "📱", title: "Einer scannt", text: `Eine Person pro Gruppe scannt den QR-Code, gibt euren Gruppennamen ein und wählt, woher ihr ${n} kennt.` },
+      { icon: "📱", title: "Einer scannt", text: wifi
+        ? `Eine Person pro Gruppe scannt zuerst den WLAN-Code, dann den Spiel-Code, gibt euren Gruppennamen ein und wählt, woher ihr ${n} kennt.`
+        : `Eine Person pro Gruppe scannt den QR-Code, gibt euren Gruppennamen ein und wählt, woher ihr ${n} kennt.` },
       source === "players"
         ? { icon: "📸", title: "Fotos hochladen", text: `Ladet 1 bis ${CONFIG.maxUploadsPerPlayer} besonders lustige Fotos aus der Vergangenheit mit ${n} hoch.` }
         : hostFotos,

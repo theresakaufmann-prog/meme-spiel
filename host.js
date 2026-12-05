@@ -3,13 +3,13 @@
 //  Hier liegt der ganze Spielzustand. Die Handys bekommen
 //  nur ihre persönliche "Ansicht" geschickt.
 // ============================================================
-import { CONFIG, fill } from "./config.js?v=202612051823";
-import { createHost, makeCode, randomId, isLocal, keepAwake, OFFLINE_MS } from "./net.js?v=202612051823";
-import { avatarSVG } from "./avatar.js?v=202612051823";
-import { createTimer, TIMER_TYPES } from "./timers.js?v=202612051823";
-import { renderMeme, compressImage, slotsOf, cleanLayout, PLAIN } from "./meme.js?v=202612051823";
-import { $, $$, esc, el, shuffle, confetti } from "./util.js?v=202612051823";
-import { bannerHTML, garlandStrip, FESTIVE_COLORS, howtoHTML } from "./festive.js?v=202612051823";
+import { CONFIG, fill } from "./config.js?v=202612051846";
+import { createHost, makeCode, randomId, isLocal, keepAwake, OFFLINE_MS } from "./net.js?v=202612051846";
+import { avatarSVG } from "./avatar.js?v=202612051846";
+import { createTimer, TIMER_TYPES } from "./timers.js?v=202612051846";
+import { renderMeme, compressImage, slotsOf, cleanLayout, PLAIN } from "./meme.js?v=202612051846";
+import { $, $$, esc, el, shuffle, confetti } from "./util.js?v=202612051846";
+import { bannerHTML, garlandStrip, FESTIVE_COLORS, howtoHTML } from "./festive.js?v=202612051846";
 
 // ---------------------------------------------------------------- Zustand
 document.documentElement.classList.add("theme-" + (CONFIG.theme || "elegant"));
@@ -224,7 +224,7 @@ function viewFor(p) {
     source: S.settings.source,
     maxUploads: CONFIG.maxUploadsPerPlayer,
     playerCount: playersList().length,
-    settings: { rounds: plannedRounds(), time: S.settings.time, source: S.settings.source },
+    settings: { rounds: plannedRounds(), time: S.settings.time, source: S.settings.source, wifi: false },
   };
   if (!p) return v;
   if (S.phase === "upload") {
@@ -535,9 +535,20 @@ function viewLobby() {
     ${CONFIG.festive ? `<div class="lobby-banner">${bannerHTML()}</div>` : ""}
     <section class="card join">
       <h2>Mitspielen</h2>
-      <div id="qr" class="qr"></div>
-      <p class="url">${esc(joinUrl())}</p>
+      <div class="qr-steps" id="qrsteps">
+        <div class="qr-step wifi-step hidden" id="wifistep">
+          <div class="qs-head"><span class="qs-n">1</span>WLAN verbinden</div>
+          <div id="qrwifi" class="qr"></div>
+          <div class="qs-sub" id="wifiname"></div>
+        </div>
+        <div class="qr-step">
+          <div class="qs-head"><span class="qs-n" id="gamenum">2</span>Spiel beitreten</div>
+          <div id="qr" class="qr"></div>
+          <div class="qs-sub">Code <b>${esc(code)}</b></div>
+        </div>
+      </div>
       <p class="muted">Handy-Kamera auf den Code halten</p>
+      <button class="ghost tiny" id="wifiset">📶 WLAN-QR-Code</button>
     </section>
     <section class="card players">
       <h2>Dabei <span id="pcount"></span></h2>
@@ -596,21 +607,68 @@ function plannedRounds() {
 }
 function renderHowto() {
   const box = $("#howto");
-  if (box) box.innerHTML = howtoHTML({ rounds: plannedRounds(), time: S.settings.time, source: S.settings.source });
+  if (box) box.innerHTML = howtoHTML({ rounds: plannedRounds(), time: S.settings.time, source: S.settings.source, wifi: !!getWifi() });
+}
+
+function qrSvg(text) {
+  // eslint-disable-next-line no-undef
+  const qr = qrcode(0, "M");
+  qr.addData(text);
+  qr.make();
+  return qr.createSvgTag({ cellSize: 8, margin: 2, scalable: true });
+}
+
+// ---- WLAN-QR-Code (Name und Passwort bleiben nur in diesem Browser gespeichert)
+function getWifi() {
+  try { return JSON.parse(localStorage.getItem("meme-wifi") || "null"); } catch { return null; }
+}
+function wifiQrText(w) {
+  const e = (v) => String(v).replace(/([\\;,:"])/g, "\\$1");
+  return w.password ? `WIFI:T:WPA;S:${e(w.ssid)};P:${e(w.password)};;` : `WIFI:T:nopass;S:${e(w.ssid)};;`;
 }
 
 function drawQR() {
   const box = $("#qr");
   if (!box) return;
-  try {
-    // eslint-disable-next-line no-undef
-    const qr = qrcode(0, "M");
-    qr.addData(joinUrl());
-    qr.make();
-    box.innerHTML = qr.createSvgTag({ cellSize: 8, margin: 2, scalable: true });
-  } catch {
-    box.innerHTML = `<div class="qr-fallback">Code<br><b>${esc(code)}</b></div>`;
+  try { box.innerHTML = qrSvg(joinUrl()); }
+  catch { box.innerHTML = `<div class="qr-fallback">Code<br><b>${esc(code)}</b></div>`; }
+  const w = getWifi();
+  const step = $("#wifistep");
+  step.classList.toggle("hidden", !w);
+  $("#qrsteps").classList.toggle("two", !!w);
+  $("#gamenum").textContent = w ? "2" : "";
+  $("#gamenum").classList.toggle("hidden", !w);
+  if (w) {
+    try { $("#qrwifi").innerHTML = qrSvg(wifiQrText(w)); } catch { $("#qrwifi").innerHTML = `<div class="qr-fallback">WLAN<br><b>${esc(w.ssid)}</b></div>`; }
+    $("#wifiname").innerHTML = `<b>${esc(w.ssid)}</b>`;
   }
+  $("#wifiset").textContent = w ? "📶 WLAN ändern" : "📶 WLAN-QR-Code hinzufügen";
+  $("#wifiset").onclick = openWifi;
+}
+
+function openWifi() {
+  const w = getWifi() || { ssid: "", password: "" };
+  const modal = el(`<div class="modal"><div class="modal-box">
+    <h2>📶 WLAN-QR-Code</h2>
+    <p class="muted">Wer diesen Code scannt, wird automatisch mit deinem Hotspot oder WLAN verbunden. Name und Passwort werden nur in diesem Browser gespeichert.</p>
+    <label class="field">WLAN- bzw. Hotspot-Name<input id="wssid" value="${esc(w.ssid)}" placeholder="z.B. iPhone von Theri" autocomplete="off"></label>
+    <label class="field">Passwort <small class="muted">(leer lassen, wenn es keines gibt)</small><input id="wpass" value="${esc(w.password)}" autocomplete="off"></label>
+    <p class="muted small">Tipp iPhone: Den Namen findest du unter Einstellungen → Allgemein → Info → Name, das Passwort unter Einstellungen → Persönlicher Hotspot.</p>
+    <div class="row">${getWifi() ? `<button class="ghost" id="wdel">Entfernen</button>` : ""}<button class="ghost" id="wcancel">Abbrechen</button><button class="primary" id="wsave">Speichern</button></div>
+  </div></div>`);
+  document.body.appendChild(modal);
+  modal.querySelector("#wssid").focus();
+  modal.querySelector("#wcancel").onclick = () => modal.remove();
+  modal.querySelector("#wdel")?.addEventListener("click", () => { localStorage.removeItem("meme-wifi"); modal.remove(); drawQR(); renderHowto(); pushAll(); });
+  modal.querySelector("#wsave").onclick = () => {
+    const ssid = modal.querySelector("#wssid").value.trim();
+    if (!ssid) { modal.querySelector("#wssid").focus(); return; }
+    localStorage.setItem("meme-wifi", JSON.stringify({ ssid, password: modal.querySelector("#wpass").value }));
+    modal.remove();
+    drawQR();
+    renderHowto();
+    pushAll();
+  };
 }
 
 function renderPlayers() {
