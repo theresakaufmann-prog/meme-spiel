@@ -3,13 +3,13 @@
 //  Hier liegt der ganze Spielzustand. Die Handys bekommen
 //  nur ihre persönliche "Ansicht" geschickt.
 // ============================================================
-import { CONFIG, fill } from "./config.js?v=202612051846";
-import { createHost, makeCode, randomId, isLocal, keepAwake, OFFLINE_MS } from "./net.js?v=202612051846";
-import { avatarSVG } from "./avatar.js?v=202612051846";
-import { createTimer, TIMER_TYPES } from "./timers.js?v=202612051846";
-import { renderMeme, compressImage, slotsOf, cleanLayout, PLAIN } from "./meme.js?v=202612051846";
-import { $, $$, esc, el, shuffle, confetti } from "./util.js?v=202612051846";
-import { bannerHTML, garlandStrip, FESTIVE_COLORS, howtoHTML } from "./festive.js?v=202612051846";
+import { CONFIG, fill } from "./config.js?v=202612051848";
+import { createHost, makeCode, randomId, isLocal, keepAwake, OFFLINE_MS } from "./net.js?v=202612051848";
+import { avatarSVG } from "./avatar.js?v=202612051848";
+import { createTimer, TIMER_TYPES } from "./timers.js?v=202612051848";
+import { renderMeme, compressImage, slotsOf, cleanLayout, PLAIN } from "./meme.js?v=202612051848";
+import { $, $$, esc, el, shuffle, confetti } from "./util.js?v=202612051848";
+import { bannerHTML, garlandStrip, FESTIVE_COLORS, howtoHTML } from "./festive.js?v=202612051848";
 
 // ---------------------------------------------------------------- Zustand
 document.documentElement.classList.add("theme-" + (CONFIG.theme || "elegant"));
@@ -620,7 +620,11 @@ function qrSvg(text) {
 
 // ---- WLAN-QR-Code (Name und Passwort bleiben nur in diesem Browser gespeichert)
 function getWifi() {
-  try { return JSON.parse(localStorage.getItem("meme-wifi") || "null"); } catch { return null; }
+  let w = null;
+  try { w = JSON.parse(localStorage.getItem("meme-wifi") || "null"); } catch {}
+  if (w && w.ssid) return w;
+  const c = CONFIG.wifi || {};
+  return c.ssid ? { ssid: c.ssid, password: c.password || "" } : null;
 }
 function wifiQrText(w) {
   const e = (v) => String(v).replace(/([\\;,:"])/g, "\\$1");
@@ -647,7 +651,7 @@ function drawQR() {
 }
 
 function openWifi() {
-  const w = getWifi() || { ssid: "", password: "" };
+  const w = getWifi() || { ssid: "", password: CONFIG.wifi?.password || "" };
   const modal = el(`<div class="modal"><div class="modal-box">
     <h2>📶 WLAN-QR-Code</h2>
     <p class="muted">Wer diesen Code scannt, wird automatisch mit deinem Hotspot oder WLAN verbunden. Name und Passwort werden nur in diesem Browser gespeichert.</p>
