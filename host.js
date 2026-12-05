@@ -538,8 +538,8 @@ function viewLobby() {
       <h2>Dabei <span id="pcount"></span></h2>
       <div id="plist" class="plist"></div>
     </section>
-    <section class="card settings">
-      <h2>Einstellungen</h2>
+    <section class="settings">
+      <h3>⚙️ Einstellungen</h3>
       <label>Wer bringt die Bilder?
         <div class="seg" id="src">
           <button data-v="host">Ich (Spielleitung)</button>
@@ -556,6 +556,8 @@ function viewLobby() {
         <select id="timer">${TIMER_TYPES.map((t) => `<option value="${t.id}">${t.label}</option>`).join("")}</select>
       </label>
       <div id="hostimgs"></div>
+    </section>
+    <section class="startbox">
       <button class="big primary" id="start">Los geht's!</button>
       <p class="muted" id="starthint"></p>
     </section>

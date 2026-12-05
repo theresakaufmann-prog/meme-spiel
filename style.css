@@ -485,3 +485,36 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--i
 .p-wait { min-height: auto; padding-top: 0.5em; }
 @media (max-width: 1000px) { .howto ol { grid-template-columns: 1fr 1fr; } }
 .howto.compact ol { grid-template-columns: 1fr; }
+
+/* ---------------- Lobby-Anordnung: Anleitung prominent, Einstellungen dezent ---------------- */
+.lobby { grid-template-columns: minmax(280px, 1fr) 1.25fr 1.25fr; grid-template-areas:
+  "banner banner banner"
+  "join howto howto"
+  "players players settings"
+  "players players start"; }
+.lobby-banner { grid-area: banner; }
+.lobby .join { grid-area: join; }
+.lobby .howto-wrap { grid-area: howto; align-self: stretch; }
+.lobby .players { grid-area: players; }
+.lobby .settings { grid-area: settings; }
+.lobby .startbox { grid-area: start; }
+.lobby .howto { height: 100%; display: flex; flex-direction: column; justify-content: center; padding: 1.6em 2em; }
+.lobby .howto h3 { font-size: 2em; margin-bottom: 1em; }
+.lobby .howto ol { grid-template-columns: repeat(3, 1fr); gap: 1.8em 1.6em; }
+.lobby .howto .hi { width: 74px; height: 74px; font-size: 2.1em; }
+.lobby .howto b { font-size: 1.55em; }
+.lobby .howto p { font-size: 1.05em; color: #6f6a63; max-width: 17em; }
+/* Einstellungen dezent */
+.lobby .settings { padding: 0.4em 0.2em 0; font-size: 0.95em; color: var(--muted); }
+.lobby .settings h3 { font-family: var(--font); font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.22em; font-weight: 500; color: var(--muted); margin: 0 0 1em; }
+.lobby .settings label { margin-bottom: 0.8em; font-size: 0.72em; }
+.lobby .settings select { font-size: 1.15em; padding: 0.5em 0.7em; background: transparent; }
+.lobby .settings .seg button { padding: 0.6em 0.5em; font-size: 0.66rem; }
+.lobby .settings .thumbs { grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); }
+.lobby .settings #hostimgs > p { font-size: 0.95em; }
+.lobby .startbox { align-self: end; }
+.lobby .startbox #start { margin-top: 0; }
+@media (max-width: 1000px) {
+  .lobby { grid-template-columns: 1fr; grid-template-areas: "banner" "join" "howto" "players" "settings" "start"; }
+  .lobby .howto ol { grid-template-columns: 1fr 1fr; }
+}

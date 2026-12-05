@@ -63,28 +63,29 @@ export function garlandStrip() {
 export function howtoSteps({ rounds, time, source }) {
   const r = rounds === 1 ? "einer Runde" : `${rounds} Runden`;
   const n = esc(CONFIG.hostName);
-  const write = { icon: "✍️", title: "Meme schreiben", text: `Pro Bild habt ihr ${time} Sekunden, bis alle ${CONFIG.candles} Kerzen aus sind. Text in einen Balken oder in Sprechblasen schreiben.` };
   const points = CONFIG.votes.map((v) => `${v.emoji} ${v.points}`).join(" · ");
-  const finale = { icon: "🏆", title: "Siegerehrung", text: `Nach ${r} werden die offiziellen Meme-Sieger gekürt.` };
+  const hostFotos = { icon: "🖼️", title: "Die Fotos", text: "Hat die Spielleitung schon ausgesucht. Lasst euch überraschen!" };
+  const write = { icon: "✍️", title: "Meme schreiben", text: `${time} Sekunden pro Bild, bis alle ${CONFIG.candles} Kerzen aus sind.` };
+  const finale = { icon: "🏆", title: "Siegerehrung", text: `Nach ${r} küren wir die offiziellen Meme-Sieger.` };
   if (CONFIG.groups) {
     return [
-      { icon: "👯", title: "Gruppe bilden", text: `Tut euch mit den Leuten zusammen, mit denen ihr ${n} kennt. Zum Beispiel aus dem Studium? Dann seid ihr Team Studium!` },
-      { icon: "📱", title: "Einer scannt", text: `Eine Person pro Gruppe scannt den QR-Code, gibt den Gruppennamen ein und zieht ${n} das passende Outfit an.` },
+      { icon: "👯", title: "Gruppe bilden", text: `Alle aus dem Studium? Dann seid ihr Team Studium!` },
+      { icon: "📱", title: "Einer scannt", text: `Eine Person pro Gruppe scannt den QR-Code und gibt den Gruppennamen ein.` },
       source === "players"
-        ? { icon: "📸", title: "Fotos hochladen", text: `Dieselbe Person lädt für die Gruppe 1 bis ${CONFIG.maxUploadsPerPlayer} Fotos hoch, gerne mit der Geschichte dazu.` }
-        : { icon: "🖼️", title: "Die Fotos", text: "Die Spielleitung hat die Fotos schon ausgesucht. Lasst euch überraschen!" },
-      { ...write, text: write.text.replace("Text in", "Gemeinsam überlegen, dann Text in") },
-      { icon: "😂", title: "Bewerten", text: `Alle Memes erscheinen auf dem Handy: ${points} Punkte. Das eigene Meme bewertet eure Gruppe nicht.` },
+        ? { icon: "📸", title: "Fotos hochladen", text: `Dieselbe Person lädt 1 bis ${CONFIG.maxUploadsPerPlayer} Fotos von ${n} hoch.` }
+        : hostFotos,
+      { ...write, text: write.text + " Gemeinsam überlegen!" },
+      { icon: "😂", title: "Bewerten", text: `${points} Punkte. Das eigene Meme bewertet ihr nicht.` },
       finale,
     ];
   }
   return [
-    { icon: "📱", title: "Mitmachen", text: `QR-Code scannen, Namen eingeben und ${n} ein Outfit anziehen: Woher kennst du ${n}?` },
+    { icon: "📱", title: "Mitmachen", text: `QR-Code scannen, Namen eingeben, ${n} ein Outfit anziehen.` },
     source === "players"
-      ? { icon: "📸", title: "Fotos hochladen", text: `Nach dem Start lädt jede Person 1 bis ${CONFIG.maxUploadsPerPlayer} Fotos hoch, gerne mit der Geschichte dazu.` }
-      : { icon: "🖼️", title: "Die Fotos", text: "Die Spielleitung hat die Fotos schon ausgesucht. Lasst euch überraschen!" },
+      ? { icon: "📸", title: "Fotos hochladen", text: `Jede Person lädt 1 bis ${CONFIG.maxUploadsPerPlayer} Fotos hoch.` }
+      : hostFotos,
     write,
-    { icon: "😂", title: "Bewerten", text: `Alle Memes erscheinen auf dem Handy: ${points} Punkte. Das eigene Meme bewertet man nicht.` },
+    { icon: "😂", title: "Bewerten", text: `${points} Punkte. Das eigene Meme bewertet man nicht.` },
     finale,
   ];
 }
