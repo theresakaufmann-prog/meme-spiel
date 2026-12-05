@@ -3,13 +3,13 @@
 //  Hier liegt der ganze Spielzustand. Die Handys bekommen
 //  nur ihre persönliche "Ansicht" geschickt.
 // ============================================================
-import { CONFIG, fill } from "./config.js?v=202612052102";
-import { createHost, makeCode, randomId, isLocal, keepAwake, OFFLINE_MS } from "./net.js?v=202612052102";
-import { avatarSVG } from "./avatar.js?v=202612052102";
-import { createTimer, TIMER_TYPES } from "./timers.js?v=202612052102";
-import { renderMeme, compressImage, slotsOf, cleanLayout, PLAIN } from "./meme.js?v=202612052102";
-import { $, $$, esc, el, shuffle, confetti } from "./util.js?v=202612052102";
-import { bannerHTML, garlandStrip, FESTIVE_COLORS, howtoHTML } from "./festive.js?v=202612052102";
+import { CONFIG, fill } from "./config.js?v=202612052106";
+import { createHost, makeCode, randomId, isLocal, keepAwake, OFFLINE_MS } from "./net.js?v=202612052106";
+import { avatarSVG } from "./avatar.js?v=202612052106";
+import { createTimer, TIMER_TYPES } from "./timers.js?v=202612052106";
+import { renderMeme, compressImage, slotsOf, cleanLayout, PLAIN } from "./meme.js?v=202612052106";
+import { $, $$, esc, el, shuffle, confetti } from "./util.js?v=202612052106";
+import { bannerHTML, garlandStrip, FESTIVE_COLORS, howtoHTML } from "./festive.js?v=202612052106";
 
 // ---------------------------------------------------------------- Zustand
 document.documentElement.classList.add("theme-" + (CONFIG.theme || "elegant"));
@@ -548,7 +548,7 @@ function viewLobby() {
           <div class="qs-sub">Code <b>${esc(code)}</b></div>
         </div>
       </div>
-      <p class="muted">Handy-Kamera auf den Code halten</p>
+      <p class="muted" id="qrhint">Handy-Kamera auf den Code halten</p>
       <button class="ghost tiny" id="wifiset">📶 WLAN-QR-Code</button>
     </section>
     <section class="card players">
@@ -651,6 +651,9 @@ function drawQR() {
     try { $("#qrwifi").innerHTML = qrSvg(wifiQrText(w)); } catch { $("#qrwifi").innerHTML = `<div class="qr-fallback">WLAN<br><b>${esc(w.ssid)}</b></div>`; }
     $("#wifiname").innerHTML = `<b>${esc(w.ssid)}</b>${w.password ? `<br>Passwort <b>${esc(w.password)}</b>` : ""}`;
   }
+  $("#qrhint").innerHTML = asQr
+    ? `<b>Zuerst ①</b> scannen und „Verbinden" tippen.<br>Danach passiert nichts weiter, dann <b>② scannen</b>.`
+    : "Handy-Kamera auf den Code halten";
   $("#wifiset").textContent = w ? "📶 WLAN ändern" : "📶 WLAN hinzufügen";
   $("#wifiset").onclick = openWifi;
 }
