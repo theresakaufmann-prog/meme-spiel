@@ -17,7 +17,7 @@ export const CONFIG = {
   // WLAN/Hotspot für den WLAN-QR-Code in der Lobby.
   // Achtung: Diese Datei ist öffentlich auf GitHub sichtbar.
   // Ist ssid leer, kann der Name in der Lobby eingetragen werden (wird dann nur im Browser gespeichert).
-  wifi: { ssid: "", password: "Dankethesi" },
+  wifi: { ssid: "Theresas iPhone", password: "Dankethesi" },
 
   // TURN-Server: nötig, damit Handys auch aus fremdem WLAN oder über mobile Daten
   // mitspielen können. Ohne TURN klappt es meist nur im selben Netz wie der Laptop.

@@ -2,7 +2,7 @@
 //  FESTLICHES: Girlanden und "Happy Birthday"-Banner
 //  Ein-/Ausschalten über CONFIG.festive, Texte über festiveTitle, hostName, age
 // ============================================================
-import { CONFIG } from "./config.js?v=202612051848";
+import { CONFIG } from "./config.js?v=202612051849";
 
 // Farben im Stil "Light Spring": Koralle, Butter, Mint, Aqua, Flieder, Pfirsich, Rosé, Hellblau
 export const FESTIVE_COLORS = ["#F2998A", "#F6DC8C", "#A9DDB8", "#93D3D1", "#C6B4E6", "#F6B994", "#F4A6B8", "#A9BEF0"];
