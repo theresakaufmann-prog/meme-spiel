@@ -61,12 +61,11 @@ export function garlandStrip() {
 
 // Kurzanleitung "So geht's". settings = { rounds, time, source }
 export function howtoSteps({ rounds, time, source }) {
-  const r = rounds === 1 ? "einer Runde" : `${rounds} Runden`;
   const n = esc(CONFIG.hostName);
   const points = CONFIG.votes.map((v) => `${v.emoji} ${v.points}`).join(" · ");
   const hostFotos = { icon: "🖼️", title: "Die Fotos", text: "Hat die Spielleitung schon ausgesucht. Lasst euch überraschen!" };
   const write = { icon: "✍️", title: "Meme schreiben", text: `${time} Sekunden pro Bild, bis alle ${CONFIG.candles} Kerzen aus sind.` };
-  const finale = { icon: "🏆", title: "Siegerehrung", text: `Nach ${r} küren wir die offiziellen Meme-Sieger.` };
+  const finale = { icon: "🏆", title: "Siegerehrung", text: `Nach jedem Bild gibt es eine Rangliste, nach dem letzten Bild die grosse Siegerehrung.` };
   if (CONFIG.groups) {
     return [
       { icon: "👯", title: "Gruppe bilden", text: `Alle aus dem Studium? Dann seid ihr Team Studium!` },
