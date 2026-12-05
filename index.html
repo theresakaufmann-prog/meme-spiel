@@ -13,17 +13,17 @@
   <div id="banner"></div>
   <div class="eyebrow">Das Partyspiel</div>
   <h2 class="landing-sub">Make it Meme</h2>
-  <div class="landing-cards">
-    <a class="card landing-card" id="hostlink" href="host.html">
-      <span class="eyebrow">Laptop oder TV</span><b>Spiel leiten</b>
-      <span class="muted">Hier entsteht der grosse Bildschirm mit QR-Code</span>
-    </a>
-    <form class="card landing-card" id="joinform">
-      <span class="eyebrow">Handy</span><b>Mitspielen</b>
-      <input id="code" maxlength="6" placeholder="CODE" autocomplete="off" autocapitalize="characters">
-      <button class="primary">Beitreten</button>
-    </form>
+  <div class="landing-start">
+    <a class="btn big primary" id="hostlink" href="host.html">Spiel starten (Spielleitung)</a>
+    <p class="muted">Öffnet den grossen Bildschirm mit dem QR-Code. Am besten auf dem Laptop, der am TV oder Beamer hängt.</p>
   </div>
+  <form class="landing-code" id="joinform">
+    <span class="muted">QR-Code funktioniert nicht? Code vom grossen Bildschirm eingeben:</span>
+    <div class="row-code">
+      <input id="code" maxlength="6" placeholder="CODE" autocomplete="off" autocapitalize="characters">
+      <button class="ghost">Beitreten</button>
+    </div>
+  </form>
   <div id="howto" class="landing-howto"></div>
 </main>
 <script type="module">

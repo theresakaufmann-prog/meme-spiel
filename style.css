@@ -526,3 +526,12 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--i
 .landing-howto .howto .hi { width: 64px; height: 64px; font-size: 1.8em; }
 .landing-howto .howto b { font-size: 1.4em; }
 @media (max-width: 700px) { .landing-howto .howto ol { grid-template-columns: 1fr; } }
+
+.landing-start { max-width: 520px; margin: 1.6em auto 0; }
+.landing-start .btn { font-size: 1.05em; padding: 1.3em 1.6em; }
+.landing-start p { font-size: 0.95em; }
+.landing-code { max-width: 520px; margin: 0.4em auto 0; font-size: 0.85em; display: flex; flex-direction: column; gap: 0.5em; align-items: center; }
+.landing-code .row-code { display: flex; gap: 0.5em; }
+.landing-code input { width: 9em; text-align: center; letter-spacing: 0.25em; text-transform: uppercase; padding: 0.6em; }
+.landing-code button { padding: 0.6em 1em; }
+a.btn { text-decoration: none; }
