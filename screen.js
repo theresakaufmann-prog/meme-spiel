@@ -3,11 +3,11 @@
 //  Zeigt live genau dasselbe wie der Bildschirm der Spielleitung.
 //  Gesteuert wird alles weiterhin dort. Aufruf: screen.html?room=CODE
 // ============================================================
-import { CONFIG } from "./config.js?v=202612052115";
-import { createClient, keepAwake, isLocal } from "./net.js?v=202612052115";
-import { fitAll } from "./meme.js?v=202612052115";
-import { $, esc, el, confetti } from "./util.js?v=202612052115";
-import { FESTIVE_COLORS } from "./festive.js?v=202612052115";
+import { CONFIG } from "./config.js?v=202612052146";
+import { createClient, keepAwake, isLocal } from "./net.js?v=202612052146";
+import { fitAll } from "./meme.js?v=202612052146";
+import { $, esc, el, confetti } from "./util.js?v=202612052146";
+import { FESTIVE_COLORS } from "./festive.js?v=202612052146";
 
 document.documentElement.classList.add("theme-" + (CONFIG.theme || "elegant"));
 const app = $("#app");

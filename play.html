@@ -7,11 +7,24 @@
 <title>Make it Meme</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎂</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Jost:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;1,600&display=swap">
-<link rel="stylesheet" href="style.css?v=202612052115">
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<link rel="stylesheet" href="style.css?v=202612052146">
+<script>
+  // Verbindungs-Baustein laden, mit Ausweich-Servern falls einer blockiert ist
+  (function () {
+    var urls = ["https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js", "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js", "https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"];
+    function next(i) {
+      if (i >= urls.length || window.Peer) return;
+      var s = document.createElement("script");
+      s.src = urls[i];
+      s.onerror = function () { next(i + 1); };
+      document.head.appendChild(s);
+    }
+    next(0);
+  })();
+</script>
 </head>
 <body>
 <div id="app"></div>
-<script type="module" src="player.js?v=202612052115"></script>
+<script type="module" src="player.js?v=202612052146"></script>
 </body>
 </html>

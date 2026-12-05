@@ -1,4 +1,4 @@
-import { CONFIG } from "./config.js?v=202612052115";
+import { CONFIG } from "./config.js?v=202612052146";
 // ============================================================
 //  NETZWERK
 //  Die Spielleitung (Laptop/TV) ist der "Server". Die Handys
@@ -49,6 +49,17 @@ async function iceServers() {
   iceCache = list;
   return list;
 }
+// Warten, bis der Verbindungs-Baustein (PeerJS) geladen ist (max. 15 s)
+function waitForPeer(ms = 15000) {
+  return new Promise((res) => {
+    const t0 = Date.now();
+    (function check() {
+      if (typeof Peer !== "undefined" || Date.now() - t0 > ms) return res(typeof Peer !== "undefined");
+      setTimeout(check, 100);
+    })();
+  });
+}
+
 async function peerOptions() {
   return { debug: 1, config: { iceServers: await iceServers() } };
 }
@@ -84,6 +95,7 @@ function peerHost(code, h) {
 
   let opts = null;
   async function start(resolve) {
+    await waitForPeer();
     opts ||= await peerOptions();
     if (typeof Peer === "undefined") {
       h.onStatus?.("Verbindungs-Baustein (PeerJS) konnte nicht geladen werden. Ist der Laptop online?", false);
@@ -169,6 +181,7 @@ function peerClient(code, h) {
   let clientOpts = null;
   async function connect() {
     if (closed) return;
+    await waitForPeer();
     clientOpts ||= await peerOptions();
     clearTimeout(retryTimer);
     setStatus("connecting");
