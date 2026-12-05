@@ -3,14 +3,14 @@
 //  Hier liegt der ganze Spielzustand. Die Handys bekommen
 //  nur ihre persönliche "Ansicht" geschickt.
 // ============================================================
-import { CONFIG, fill } from "./config.js?v=202612052146";
-import { createHost, makeCode, randomId, isLocal, keepAwake, OFFLINE_MS } from "./net.js?v=202612052146";
-import { avatarSVG } from "./avatar.js?v=202612052146";
-import { createTimer, TIMER_TYPES } from "./timers.js?v=202612052146";
-import { renderMeme, compressImage, slotsOf, cleanLayout, PLAIN } from "./meme.js?v=202612052146";
-import { $, $$, esc, el, shuffle, confetti } from "./util.js?v=202612052146";
-import { qrSvg } from "./qr.js?v=202612052146";
-import { bannerHTML, garlandStrip, FESTIVE_COLORS, howtoHTML } from "./festive.js?v=202612052146";
+import { CONFIG, fill } from "./config.js?v=202612052150";
+import { createHost, makeCode, randomId, isLocal, keepAwake, OFFLINE_MS } from "./net.js?v=202612052150";
+import { avatarSVG } from "./avatar.js?v=202612052150";
+import { createTimer, TIMER_TYPES } from "./timers.js?v=202612052150";
+import { renderMeme, compressImage, slotsOf, cleanLayout, PLAIN } from "./meme.js?v=202612052150";
+import { $, $$, esc, el, shuffle, confetti } from "./util.js?v=202612052150";
+import { qrSvg } from "./qr.js?v=202612052150";
+import { bannerHTML, garlandStrip, FESTIVE_COLORS, howtoHTML } from "./festive.js?v=202612052150";
 
 // ---------------------------------------------------------------- Zustand
 document.documentElement.classList.add("theme-" + (CONFIG.theme || "elegant"));
@@ -598,7 +598,7 @@ function viewLobby() {
       <div class="qr-progress hidden" id="qrprog"><i></i></div>
       <p class="muted" id="qrhint">Handy-Kamera auf den Code halten</p>
       <p class="screen-hint">📺 Zweiter Bildschirm? Dort <b>${esc(new URL("screen.html", location.href).href.replace(/^https?:\/\//, ""))}</b> öffnen und Code <b>${esc(code)}</b> eingeben.</p>
-      <button class="ghost tiny" id="wifiset">📶 WLAN-QR-Code</button>
+      <button class="ghost tiny ${CONFIG.showWifi === false ? "hidden" : ""}" id="wifiset">📶 WLAN-QR-Code</button>
     </section>
     <section class="card players">
       <h2>Dabei <span id="pcount"></span></h2>
@@ -662,6 +662,7 @@ function renderHowto() {
 
 // ---- WLAN-QR-Code (Name und Passwort bleiben nur in diesem Browser gespeichert)
 function getWifi() {
+  if (CONFIG.showWifi === false) return null;
   let w = null;
   try { w = JSON.parse(localStorage.getItem("meme-wifi") || "null"); } catch {}
   if (w && w.ssid) return w;

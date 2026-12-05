@@ -18,6 +18,8 @@ export const CONFIG = {
   // Achtung: Diese Datei ist öffentlich auf GitHub sichtbar.
   // Ist ssid leer, gibt es keinen WLAN-Code (dann nur ein QR-Code). In der Lobby kann man ihn trotzdem einrichten.
   wifi: { ssid: "Theresas iPhone", password: "Dankethesi" },
+  // false = kein WLAN-Code und kein WLAN-Text, nur der QR-Code zum Spiel
+  showWifi: false,
   // true = eigener WLAN-QR-Code neben dem Spiel-Code, false = WLAN-Name und Passwort als Text über dem einen QR-Code
   wifiQr: true,
   // WLAN- und Spiel-Code wechseln sich an derselben Stelle ab (Sekunden)

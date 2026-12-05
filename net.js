@@ -1,4 +1,4 @@
-import { CONFIG } from "./config.js?v=202612052146";
+import { CONFIG } from "./config.js?v=202612052150";
 // ============================================================
 //  NETZWERK
 //  Die Spielleitung (Laptop/TV) ist der "Server". Die Handys
