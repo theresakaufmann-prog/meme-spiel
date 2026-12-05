@@ -1,4 +1,4 @@
-import { CONFIG } from "./config.js?v=202612051849";
+import { CONFIG } from "./config.js?v=202612051852";
 // ============================================================
 //  NETZWERK
 //  Die Spielleitung (Laptop/TV) ist der "Server". Die Handys
@@ -29,7 +29,14 @@ export function randomId() {
 let iceCache = null;
 async function iceServers() {
   if (iceCache) return iceCache;
-  const list = [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun.relay.metered.ca:80" }];
+  const list = [
+    { urls: "stun:stun.l.google.com:19302" },
+    { urls: "stun:stun.relay.metered.ca:80" },
+    // Weiterleitungs-Server von PeerJS (Standard der Bibliothek)
+    { urls: ["turn:eu-0.turn.peerjs.com:3478", "turn:us-0.turn.peerjs.com:3478"], username: "peerjs", credential: "peerjsp" },
+    // Öffentliche Reserve von Open Relay (Ports 80/443, kommen auch durch strenge Firewalls)
+    { urls: ["turn:openrelay.metered.ca:80", "turn:openrelay.metered.ca:443", "turn:openrelay.metered.ca:443?transport=tcp"], username: "openrelayproject", credential: "openrelayproject" },
+  ];
   const t = CONFIG.turn || {};
   try {
     if (t.credentialsUrl) {

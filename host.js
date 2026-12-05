@@ -3,13 +3,13 @@
 //  Hier liegt der ganze Spielzustand. Die Handys bekommen
 //  nur ihre persönliche "Ansicht" geschickt.
 // ============================================================
-import { CONFIG, fill } from "./config.js?v=202612051849";
-import { createHost, makeCode, randomId, isLocal, keepAwake, OFFLINE_MS } from "./net.js?v=202612051849";
-import { avatarSVG } from "./avatar.js?v=202612051849";
-import { createTimer, TIMER_TYPES } from "./timers.js?v=202612051849";
-import { renderMeme, compressImage, slotsOf, cleanLayout, PLAIN } from "./meme.js?v=202612051849";
-import { $, $$, esc, el, shuffle, confetti } from "./util.js?v=202612051849";
-import { bannerHTML, garlandStrip, FESTIVE_COLORS, howtoHTML } from "./festive.js?v=202612051849";
+import { CONFIG, fill } from "./config.js?v=202612051852";
+import { createHost, makeCode, randomId, isLocal, keepAwake, OFFLINE_MS } from "./net.js?v=202612051852";
+import { avatarSVG } from "./avatar.js?v=202612051852";
+import { createTimer, TIMER_TYPES } from "./timers.js?v=202612051852";
+import { renderMeme, compressImage, slotsOf, cleanLayout, PLAIN } from "./meme.js?v=202612051852";
+import { $, $$, esc, el, shuffle, confetti } from "./util.js?v=202612051852";
+import { bannerHTML, garlandStrip, FESTIVE_COLORS, howtoHTML } from "./festive.js?v=202612051852";
 
 // ---------------------------------------------------------------- Zustand
 document.documentElement.classList.add("theme-" + (CONFIG.theme || "elegant"));
