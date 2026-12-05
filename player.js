@@ -1,12 +1,12 @@
 // ============================================================
 //  HANDY der Teilnehmenden
 // ============================================================
-import { CONFIG, fill } from "./config.js?v=202612051725";
-import { createClient, randomId, keepAwake } from "./net.js?v=202612051725";
-import { avatarSVG, SKIN_TONES, HAIR_COLORS, HAIR_STYLES } from "./avatar.js?v=202612051725";
-import { renderMeme, memeComposer, compressImage, slotsOf, DEFAULT_LAYOUT } from "./meme.js?v=202612051725";
-import { $, $$, esc, el, pick, confetti } from "./util.js?v=202612051725";
-import { garlandHTML, howtoHTML } from "./festive.js?v=202612051725";
+import { CONFIG, fill } from "./config.js?v=202612051817";
+import { createClient, randomId, keepAwake } from "./net.js?v=202612051817";
+import { avatarSVG, SKIN_TONES, HAIR_COLORS, HAIR_STYLES } from "./avatar.js?v=202612051817";
+import { renderMeme, memeComposer, compressImage, slotsOf, DEFAULT_LAYOUT } from "./meme.js?v=202612051817";
+import { $, $$, esc, el, pick, confetti } from "./util.js?v=202612051817";
+import { garlandHTML, howtoHTML } from "./festive.js?v=202612051817";
 
 document.documentElement.classList.add("theme-" + (CONFIG.theme || "elegant"));
 const params = new URLSearchParams(location.search);
@@ -45,8 +45,11 @@ let sentFinalDraft = -1;
 let quoteTimer = null;
 let localDeadline = 0;
 
+let lastError = "";
+const startedAt = Date.now();
 const client = createClient(room, {
-  onStatus: (s) => { status = s; renderStatus(); },
+  onStatus: (s) => { status = s; if (s === "open") lastError = ""; renderStatus(); },
+  onError: (t) => { lastError = t; renderStatus(); },
   onOpen: () => { client.send({ t: "hello", pid }); },
   onMessage: (msg) => {
     if (!msg) return;
@@ -125,8 +128,17 @@ function renderStatus() {
 
 // ---- Warten auf Verbindung
 function sWait() {
-  return el(`<main class="p-center"><div class="spinner"></div><h2>Verbinde mit dem Spiel…</h2><p class="muted">Code ${esc(room)}</p></main>`);
+  return el(`<main class="p-center"><div class="spinner"></div><h2>Verbinde mit dem Spiel…</h2><p class="muted">Code ${esc(room)}</p>
+    <div class="conn-help hidden" id="connhelp"><b>Dauert es zu lange?</b><p id="connwhy"></p>
+      <ul><li>Ist die Seite der Spielleitung auf dem Laptop noch offen?</li><li>Seid ihr im gleichen WLAN wie der Laptop?</li><li>Diese Seite einmal neu laden.</li></ul>
+      <button class="ghost" onclick="location.reload()">Neu laden</button></div></main>`);
 }
+setInterval(() => {
+  const h = $("#connhelp");
+  if (!h) return;
+  h.classList.toggle("hidden", Date.now() - startedAt < 10000 && !lastError);
+  $("#connwhy").textContent = lastError;
+}, 1000);
 
 // ---- Beitreten / Figur
 function sJoin() {

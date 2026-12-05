@@ -126,7 +126,10 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--i
 .topbar .right { display: flex; align-items: center; gap: 1.2em; justify-content: flex-end; font-size: 0.85em; }
 .topbar .code { text-transform: uppercase; letter-spacing: 0.2em; color: var(--muted); }
 .topbar .code b { letter-spacing: 0.22em; color: var(--text); border: 1px solid var(--ink); padding: 0.3em 0.6em; margin-left: 0.4em; }
-#netstatus.bad { color: #b42318; }
+#netstatus { font-size: 0.85em; letter-spacing: 0.04em; }
+#netstatus.bad { color: #b42318; font-weight: 600; }
+#netstatus.good { color: #3f8f5e; }
+#netstatus.wait { color: #b7791f; }
 .topbar .ghost { padding: 0.4em 0.7em; letter-spacing: 0; }
 .host main { flex: 1; padding: 0 2em 2em; }
 
@@ -535,3 +538,7 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--i
 .landing-code input { width: 9em; text-align: center; letter-spacing: 0.25em; text-transform: uppercase; padding: 0.6em; }
 .landing-code button { padding: 0.6em 1em; }
 a.btn { text-decoration: none; }
+
+.conn-help { margin-top: 1.6em; text-align: left; background: #FDF3E1; border: 1px dashed #4A443E; border-radius: var(--radius); padding: 1em 1.2em; max-width: 340px; }
+.conn-help p { margin: 0.3em 0; color: #b42318; }
+.conn-help ul { margin: 0.4em 0 0.8em 1.1em; padding: 0; font-size: 0.92em; }

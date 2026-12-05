@@ -53,9 +53,14 @@ function peerHost(code, h) {
   };
 
   function start(resolve) {
+    if (typeof Peer === "undefined") {
+      h.onStatus?.("Verbindungs-Baustein (PeerJS) konnte nicht geladen werden. Ist der Laptop online?", false);
+      return;
+    }
+    h.onStatus?.("Verbinde mit dem Vermittlungsdienst…", null);
     // eslint-disable-next-line no-undef
     peer = new Peer(PREFIX + currentCode, peerOptions());
-    peer.on("open", () => { h.onStatus?.("Verbunden", true); resolve?.(currentCode); resolve = null; });
+    peer.on("open", () => { h.onStatus?.("Bereit für Handys", true); resolve?.(currentCode); resolve = null; });
     peer.on("connection", (conn) => {
       const connId = conn.connectionId;
       conn.on("open", () => { conns.set(connId, conn); h.onOpen?.(connId); });
@@ -75,8 +80,13 @@ function peerHost(code, h) {
         peer.destroy();
         currentCode = makeCode();
         start(resolve);
-      } else if (err.type === "network" || err.type === "server-error" || err.type === "socket-error") {
-        h.onStatus?.("Keine Verbindung zum Internet? Versuche erneut…", false);
+      } else if (err.type === "network" || err.type === "server-error" || err.type === "socket-error" || err.type === "socket-closed") {
+        h.onStatus?.("Vermittlungsdienst nicht erreichbar. Versuche erneut…", false);
+        setTimeout(() => { if (!destroyed && peer && !peer.destroyed && peer.disconnected) peer.reconnect(); }, 3000);
+      } else if (err.type === "browser-incompatible") {
+        h.onStatus?.("Dieser Browser kann keine direkten Verbindungen. Bitte Chrome, Safari oder Edge nehmen.", false);
+      } else {
+        h.onStatus?.("Verbindungsfehler: " + err.type, false);
       }
     });
   }
@@ -128,11 +138,24 @@ function peerClient(code, h) {
     if (closed) return;
     clearTimeout(retryTimer);
     setStatus("connecting");
+    if (typeof Peer === "undefined") { h.onError?.("Der Verbindungs-Baustein konnte nicht geladen werden. Hast du Internet?"); scheduleRetry(); return; }
     if (!peer || peer.destroyed) {
       // eslint-disable-next-line no-undef
       peer = new Peer(peerOptions());
       peer.on("open", openConn);
-      peer.on("error", (err) => { console.warn("peer error", err.type); scheduleRetry(); });
+      peer.on("error", (err) => {
+        console.warn("peer error", err.type);
+        const why = {
+          "peer-unavailable": "Das Spiel mit diesem Code wurde nicht gefunden. Ist die Seite der Spielleitung noch offen?",
+          network: "Der Vermittlungsdienst ist nicht erreichbar. Hast du Internet?",
+          "server-error": "Der Vermittlungsdienst antwortet nicht. Kurz warten, es wird automatisch erneut versucht.",
+          "browser-incompatible": "Dieser Browser kann keine direkten Verbindungen. Bitte Safari oder Chrome nehmen.",
+        }[err.type] || "Verbindungsfehler (" + err.type + ")";
+        h.onError?.(why);
+        if (err.type === "peer-unavailable") { scheduleRetry(); return; }
+        try { peer.destroy(); } catch {}
+        scheduleRetry();
+      });
       peer.on("disconnected", () => { if (!closed && !peer.destroyed) setTimeout(() => peer.reconnect(), 1000); });
     } else if (peer.disconnected) {
       peer.reconnect(); // der "open"-Listener oben baut die Verbindung danach neu auf

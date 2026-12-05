@@ -3,13 +3,13 @@
 //  Hier liegt der ganze Spielzustand. Die Handys bekommen
 //  nur ihre persönliche "Ansicht" geschickt.
 // ============================================================
-import { CONFIG, fill } from "./config.js?v=202612051725";
-import { createHost, makeCode, randomId, isLocal, keepAwake, OFFLINE_MS } from "./net.js?v=202612051725";
-import { avatarSVG } from "./avatar.js?v=202612051725";
-import { createTimer, TIMER_TYPES } from "./timers.js?v=202612051725";
-import { renderMeme, compressImage, slotsOf, cleanLayout, PLAIN } from "./meme.js?v=202612051725";
-import { $, $$, esc, el, shuffle, confetti } from "./util.js?v=202612051725";
-import { bannerHTML, garlandStrip, FESTIVE_COLORS, howtoHTML } from "./festive.js?v=202612051725";
+import { CONFIG, fill } from "./config.js?v=202612051817";
+import { createHost, makeCode, randomId, isLocal, keepAwake, OFFLINE_MS } from "./net.js?v=202612051817";
+import { avatarSVG } from "./avatar.js?v=202612051817";
+import { createTimer, TIMER_TYPES } from "./timers.js?v=202612051817";
+import { renderMeme, compressImage, slotsOf, cleanLayout, PLAIN } from "./meme.js?v=202612051817";
+import { $, $$, esc, el, shuffle, confetti } from "./util.js?v=202612051817";
+import { bannerHTML, garlandStrip, FESTIVE_COLORS, howtoHTML } from "./festive.js?v=202612051817";
 
 // ---------------------------------------------------------------- Zustand
 document.documentElement.classList.add("theme-" + (CONFIG.theme || "elegant"));
@@ -34,6 +34,13 @@ const S = {
 };
 
 let code = sessionStorage.getItem("meme-room") || makeCode();
+let netState = { text: "Verbinde…", ok: null };
+function showNet() {
+  const s = $("#netstatus");
+  if (!s) return;
+  s.textContent = "● " + netState.text;
+  s.className = netState.ok === true ? "good" : netState.ok === false ? "bad" : "wait";
+}
 let net;
 let timer = null;
 const app = $("#app");
@@ -65,10 +72,7 @@ function uniqueName(name, pid) {
 // ---------------------------------------------------------------- Netzwerk
 function startNet() {
   net = createHost(code, {
-    onStatus: (text, ok) => {
-      const s = $("#netstatus");
-      if (s) { s.textContent = ok ? "" : text; s.classList.toggle("bad", !ok); }
-    },
+    onStatus: (text, ok) => { netState = { text, ok }; showNet(); },
     onOpen: () => {},
     onClose: (connId) => {
       const pid = S.conn2pid[connId];
@@ -509,6 +513,7 @@ function header() {
       <button class="ghost" id="fs" title="Vollbild">⛶</button>
     </div>
   </header></div>`);
+  setTimeout(showNet, 0);
   h.querySelector("#fs").onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.());
   return h;
 }
