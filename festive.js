@@ -70,7 +70,7 @@ export function howtoSteps({ rounds, time, source }) {
   if (CONFIG.groups) {
     return [
       { icon: "👯", title: "Gruppe bilden", text: `Alle aus dem Studium? Dann seid ihr Team Studium!` },
-      { icon: "📱", title: "Einer scannt", text: `Eine Person pro Gruppe scannt den QR-Code und gibt den Gruppennamen ein.` },
+      { icon: "📱", title: "Einer scannt", text: `Eine Person pro Gruppe scannt den QR-Code, gibt euren Gruppennamen ein und wählt, woher ihr ${n} kennt.` },
       source === "players"
         ? { icon: "📸", title: "Fotos hochladen", text: `Dieselbe Person lädt 1 bis ${CONFIG.maxUploadsPerPlayer} Fotos von ${n} hoch.` }
         : hostFotos,
@@ -80,7 +80,7 @@ export function howtoSteps({ rounds, time, source }) {
     ];
   }
   return [
-    { icon: "📱", title: "Mitmachen", text: `QR-Code scannen, Namen eingeben, ${n} ein Outfit anziehen.` },
+    { icon: "📱", title: "Mitmachen", text: `QR-Code scannen, Namen eingeben und wählen, woher du ${n} kennst.` },
     source === "players"
       ? { icon: "📸", title: "Fotos hochladen", text: `Jede Person lädt 1 bis ${CONFIG.maxUploadsPerPlayer} Fotos hoch.` }
       : hostFotos,
